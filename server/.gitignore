@@ -1,0 +1,8 @@
+# Secrets: never commit real environment files, only the example one
+.env
+.env.*
+!.env.example
+
+node_modules/
+*.log
+*.pem

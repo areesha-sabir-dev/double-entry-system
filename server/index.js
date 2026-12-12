@@ -1,0 +1,103 @@
+require("dotenv").config({ quiet: true });
+
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const http = require("http");
+const { Server } = require("socket.io");
+
+const connectDB = require("./config/db");
+const { configProblem, isDemoMode, trustedProxies } = require("./config/settings");
+const { startDemo, blockDuringReset } = require("./demo/demoMode");
+
+// Routes
+const authRoutes = require("./routes/authRoutes");
+const accountRoutes = require("./routes/accountRoutes");
+const transactionRoutes = require("./routes/transactionRoutes");
+const invoiceRoutes = require("./routes/invoiceRoutes");
+const reportRoutes = require("./routes/reportRoutes");
+const productRoutes = require("./routes/productRoutes");
+const paymentRoutes = require("./routes/paymentRoutes");
+const restaurantRoutes = require("./routes/restaurantRoutes");
+const userRoutes = require("./routes/userRoutes");
+
+const { protect, protectSocket } = require("./middleware/auth");
+const { apiLimit } = require("./middleware/rateLimits");
+
+const problem = configProblem();
+if (problem) {
+  console.error(`${problem} — refusing to start.`);
+  process.exit(1);
+}
+
+// Only the app's own website may call the API from a browser.
+// Set CLIENT_URL in server/.env (comma-separated for several) if the client runs elsewhere.
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000,http://127.0.0.1:3000")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+const corsOptions = { origin: allowedOrigins };
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server, { cors: corsOptions, maxHttpBufferSize: 10 * 1024 });
+
+app.set("trust proxy", trustedProxies());
+
+// Middleware
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+app.use(cors(corsOptions));
+app.use("/api", apiLimit);
+app.use(express.json({ limit: "50kb" }));
+
+app.use((req, res, next) => {
+  req.io = io;
+  // Requests without a JSON body would otherwise leave this undefined
+  if (!req.body || typeof req.body !== "object") req.body = {};
+  next();
+});
+app.use("/api", blockDuringReset);
+
+// Routes (everything except login/signup requires a valid token)
+app.use("/api/auth", authRoutes);
+app.use("/api/accounts", protect, accountRoutes);
+app.use("/api/transactions", protect, transactionRoutes);
+app.use("/api/invoices", protect, invoiceRoutes);
+app.use("/api/reports", protect, reportRoutes);
+app.use("/api/products", protect, productRoutes);
+app.use("/api/payments", protect, paymentRoutes);
+app.use("/api/restaurant", protect, restaurantRoutes);
+app.use("/api/users", protect, userRoutes);
+
+// Health check
+app.get("/", (req, res) => {
+  res.send("Accounting API Running");
+});
+
+app.use((req, res) => res.status(404).json({ message: "Not found" }));
+
+// Last stop for errors such as malformed JSON; details stay in the server log
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = err.status >= 400 && err.status < 500 ? err.status : 500;
+  if (status === 500) console.error(err);
+  res.status(status).json({
+    message: status === 413 ? "Request is too large" : status === 500 ? "Server error" : "Invalid request"
+  });
+});
+
+// Socket.io connection (requires a valid token)
+io.use(protectSocket);
+
+const start = async () => {
+  await connectDB();
+  if (isDemoMode()) await startDemo(io);
+
+  const PORT = process.env.PORT || 5000;
+  server.listen(PORT, () => console.log(`Server running on port ${PORT}${isDemoMode() ? " (demo mode)" : ""}`));
+};
+
+start().catch((err) => {
+  console.error("Could not start the server:", err.message);
+  process.exit(1);
+});
