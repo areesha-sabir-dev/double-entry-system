@@ -8,7 +8,7 @@ const { Server } = require("socket.io");
 
 const connectDB = require("./config/db");
 const { configProblem, isDemoMode, trustedProxies } = require("./config/settings");
-const { startDemo, blockDuringReset } = require("./demo/demoMode");
+const { refreshDemo, keepDemoFresh } = require("./demo/demoMode");
 
 // Routes
 const authRoutes = require("./routes/authRoutes");
@@ -38,6 +38,17 @@ const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000,http://
   .filter(Boolean);
 const corsOptions = { origin: allowedOrigins };
 
+// Connects to the database and, in demo mode, makes sure the fake data is there
+const prepare = async () => {
+  await connectDB();
+  if (isDemoMode()) await refreshDemo(io);
+};
+let ready;
+const waitUntilReady = async (req, res, next) => {
+  await ready;
+  next();
+};
+
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: corsOptions, maxHttpBufferSize: 10 * 1024 });
@@ -56,7 +67,7 @@ app.use((req, res, next) => {
   if (!req.body || typeof req.body !== "object") req.body = {};
   next();
 });
-app.use("/api", blockDuringReset);
+app.use("/api", waitUntilReady, keepDemoFresh);
 
 // Routes (everything except login/signup requires a valid token)
 app.use("/api/auth", authRoutes);
@@ -87,17 +98,19 @@ app.use((err, req, res, next) => {
 });
 
 // Socket.io connection (requires a valid token)
+io.use(async (socket, next) => {
+  await ready;
+  next();
+});
 io.use(protectSocket);
 
-const start = async () => {
-  await connectDB();
-  if (isDemoMode()) await startDemo(io);
+// Vercel only finds the server if it listens as soon as this file loads, so listen first;
+// requests wait until the database is ready.
+const PORT = process.env.PORT || 5000;
+server.listen(PORT);
 
-  const PORT = process.env.PORT || 5000;
-  server.listen(PORT, () => console.log(`Server running on port ${PORT}${isDemoMode() ? " (demo mode)" : ""}`));
-};
-
-start().catch((err) => {
+ready = prepare().catch((err) => {
   console.error("Could not start the server:", err.message);
   process.exit(1);
 });
+ready.then(() => console.log(`Server running on port ${PORT}${isDemoMode() ? " (demo mode)" : ""}`));

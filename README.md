@@ -90,8 +90,7 @@ ledger entries are not wrapped in database transactions, which need a MongoDB re
 1. **Database (MongoDB Atlas).** Create a cluster and a database user with a long random
    password. In the connection string use a database name ending in `demo`, such as
    `accounting_demo`. Keep real business data in a different cluster.
-2. **API (for example Render).** Create a web service from this repository with root
-   directory `server`, build command `npm ci` and start command `npm start`. Set:
+2. **API (Vercel).** Import this repository with root directory `server`. Set:
 
    | Variable | Value |
    |---|---|
@@ -99,10 +98,15 @@ ledger entries are not wrapped in database transactions, which need a MongoDB re
    | `JWT_SECRET` | a new random value, not the one from your computer |
    | `CLIENT_URL` | the website's address from step 3 |
    | `DEMO_MODE` | `true` |
-   | `TRUST_PROXY` | the number of proxies in front of the server, usually `1` |
+   | `TRUST_PROXY` | `1` |
 
-3. **Website (for example Vercel).** Import the repository with root directory `client` and
-   set `NEXT_PUBLIC_API_URL` to the API's address. Redeploy after changing it.
-4. Put the website's address in `CLIENT_URL` on the API and restart it.
+   `server/vercel.json` runs the API in Mumbai; change `regions` to the one nearest your database.
+3. **Website (Vercel).** Import the same repository again as a second project, with root
+   directory `client`, and set `NEXT_PUBLIC_API_URL` to the API's address. Redeploy after changing it.
+4. Put the website's address in `CLIENT_URL` on the API and redeploy the API.
+
+The API also runs on any Node.js host with `npm ci` and `npm start`. Login and request limits
+are counted per running copy of the server, and live updates reach the visitors connected to
+the same copy.
 
 Never commit `.env` files. Only the `.env.example` files belong in the repository.

@@ -274,13 +274,39 @@ describe("demo mode", () => {
     assert.equal(res.status, 201)
   })
 
-  it("clears visitors' changes on restart and on schedule, without logging them out", async () => {
+  it("keeps visitors' changes when the server restarts before a reset is due", async () => {
     await addJunk()
     await stop()
+    assert.equal(await start({ MONGO_URI: uri(DEMO_DB), DEMO_MODE: "true" }), "up")
+    assert.ok((await productNames()).includes("Visitor junk"))
+  })
+
+  it("rebuilds once when several copies of the server start together", async () => {
+    await stop()
+    await db(DEMO_DB, (c) => c.collection("demostates").updateOne({ _id: "demo" }, { $set: { builtAt: 1 } }))
+    const copies = ["5097", "5098", PORT].map((port) => new Promise((resolve) => {
+      const copy = spawn(process.execPath, ["index.js"], {
+        cwd: root,
+        env: { ...process.env, PORT: port, JWT_SECRET: SECRET, MONGO_URI: uri(DEMO_DB), DEMO_MODE: "true", ALLOW_SIGNUP: "" }
+      })
+      let output = ""
+      copy.stdout.on("data", (data) => {
+        output += data
+        if (output.includes("Server running")) copy.kill()
+      })
+      copy.stderr.resume()
+      copy.on("exit", () => resolve(output))
+    }))
+    const outputs = await Promise.all(copies)
+    assert.ok(outputs.every((output) => output.includes("Server running")))
+    assert.equal(outputs.filter((output) => output.includes("Demo data rebuilt")).length, 1)
+    assert.equal(await db(DEMO_DB, (c) => c.collection("products").countDocuments()), 10)
+  })
+
+  it("clears visitors' changes on schedule, without logging them out", async () => {
     await start({ MONGO_URI: uri(DEMO_DB), DEMO_MODE: "true", DEMO_RESET_HOURS: "0.001" }) // 3.6 seconds
-    assert.ok(!(await productNames()).includes("Visitor junk"))
     await addJunk()
-    await wait(6000)
+    await wait(4000)
     assert.ok(!(await productNames()).includes("Visitor junk"))
   })
 })
