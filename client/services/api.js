@@ -26,6 +26,8 @@ API.interceptors.response.use(
   const isAuthRequest = error.config?.url?.startsWith("/auth/")
   if (error.response?.status === 401 && !isAuthRequest) {
    clearAuth()
+   // The page is about to close, so leave its request waiting instead of reporting an error
+   return new Promise(() => {})
   }
   return Promise.reject(error)
  }

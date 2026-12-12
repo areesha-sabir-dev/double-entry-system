@@ -97,17 +97,11 @@ function POSContent() {
         items: cart.map(({ product, quantity }) => ({ product, quantity }))
       };
 
-      await API.post("/restaurant/orders", payload);
+      const { data: order } = await API.post("/restaurant/orders", payload);
 
       toast.success("Order Placed Successfully!");
-      fetchProducts(); // refresh stock
-      setCart([]);
-      setCustomerName("");
-      setCustomerPhone("");
-      setCustomerAddress("");
-      setRiderName("");
-      setSelectedTable("");
-      setWorkflowStep("choose");
+      setCart([]); // a second click while the next page opens must not order again
+      router.push(`/restaurant/kitchen?order=${order._id}`);
     } catch (err) {
       toast.error(err.response?.data?.message || "Checkout failed");
     } finally {

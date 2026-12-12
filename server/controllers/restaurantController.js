@@ -224,7 +224,7 @@ exports.createOrder = async (req, res) => {
 
 exports.updateOrderStatus = async (req, res) => {
     try {
-        const { status, deliveryStatus } = req.body;
+        const { status, deliveryStatus, riderName } = req.body;
         if (status === undefined && deliveryStatus === undefined) {
             return res.status(400).json({ message: "Nothing to update" });
         }
@@ -233,6 +233,9 @@ exports.updateOrderStatus = async (req, res) => {
         }
         if (deliveryStatus !== undefined && !DELIVERY_STATUSES.includes(deliveryStatus)) {
             return res.status(400).json({ message: `Delivery status must be one of: ${DELIVERY_STATUSES.join(", ")}` });
+        }
+        if (riderName !== undefined && (typeof riderName !== "string" || !riderName.trim() || riderName.length > 60)) {
+            return res.status(400).json({ message: "Rider name must be 1 to 60 characters" });
         }
         if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: "Order not found" });
 
@@ -245,6 +248,7 @@ exports.updateOrderStatus = async (req, res) => {
         const updates = {};
         if (status !== undefined) updates.status = status;
         if (deliveryStatus !== undefined) updates.deliveryStatus = deliveryStatus;
+        if (riderName !== undefined) updates.riderName = riderName.trim();
 
         const order = await RestaurantOrder.findByIdAndUpdate(req.params.id, updates, { returnDocument: "after" });
         if (!order) return res.status(404).json({ message: "Order not found" });

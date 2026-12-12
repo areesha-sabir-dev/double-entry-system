@@ -274,6 +274,21 @@ describe("demo mode", () => {
     assert.equal(res.status, 201)
   })
 
+  it("takes a delivery order from the kitchen to the rider", async () => {
+    const [product] = (await call("GET", "/products", { token })).json
+    const { json: order } = await call("POST", "/restaurant/orders", {
+      token, body: { orderType: "Delivery", customerName: "Customer", customerAddress: "Street 1", items: [{ product: product._id, quantity: 1 }] }
+    })
+    const update = (body) => call("PATCH", `/restaurant/orders/${order._id}`, { token, body })
+    assert.equal((await update({ status: "Ready" })).json.status, "Ready")
+    assert.equal((await update({ deliveryStatus: "Assigned", riderName: { $ne: null } })).status, 400)
+    const assigned = (await update({ deliveryStatus: "Assigned", riderName: " Ali " })).json
+    assert.deepEqual([assigned.deliveryStatus, assigned.riderName], ["Assigned", "Ali"])
+    const delivered = (await update({ deliveryStatus: "Delivered", status: "Delivered" })).json
+    assert.deepEqual([delivered.deliveryStatus, delivered.riderName], ["Delivered", "Ali"])
+    assert.equal((await call("GET", "/reports/trial-balance", { token })).json.balanced, true)
+  })
+
   it("keeps visitors' changes when the server restarts before a reset is due", async () => {
     await addJunk()
     await stop()

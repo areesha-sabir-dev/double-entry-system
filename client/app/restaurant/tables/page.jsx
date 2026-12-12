@@ -10,7 +10,8 @@ import Navbar from "../../../components/Navbar";
 function TablesContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const mode = searchParams.get("mode"); // 'selection' if coming from POS
+  // Coming from a Dine-In order in the POS: tables can be managed here and one is chosen
+  const isSelecting = searchParams.get("mode") === "selection";
   
   const [tables, setTables] = useState([]);
   const [showModal, setShowModal] = useState(false);
@@ -42,17 +43,14 @@ function TablesContent() {
     }
   };
 
-  const handleTableAction = async (table) => {
-      if (mode === "selection") {
-          if (table.status !== "Available") {
-              toast.error("This table is already occupied or reserved.");
-              return;
-          }
-          // Redirect back to POS with this table selected
-          router.push(`/restaurant/pos?tableId=${table._id}&tableName=${table.tableNo}`);
-      } else {
-          // Standard management behavior if needed, currently we use small buttons
+  const selectTable = (table) => {
+      if (!isSelecting) return;
+      if (table.status !== "Available") {
+          toast.error(`Table ${table.tableNo} is ${table.status.toLowerCase()}. Set it to available first.`);
+          return;
       }
+      // Redirect back to POS with this table selected
+      router.push(`/restaurant/pos?tableId=${table._id}&tableName=${encodeURIComponent(table.tableNo)}`);
   }
 
   const updateStatus = async (id, status) => {
@@ -105,21 +103,19 @@ function TablesContent() {
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-ink flex items-center gap-3">
             <svg className="w-8 h-8 text-ink-soft" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
-            {mode === 'selection' ? "Select a Table" : "Table Management"}
+            {isSelecting ? "Select a Table" : "Table Management"}
           </h1>
           <p className="text-slate-600 mt-1">
-              {mode === 'selection' ? "Choose an available table to assign the order." : "Manage restaurant seating and availability"}
+              {isSelecting ? "Choose an available table for the order. You can also add a table or change its status here." : "Manage restaurant seating and availability"}
           </p>
         </div>
-        {!mode && (
-            <button 
-                onClick={() => setShowModal(true)}
-                className="bg-charcoal-800 hover:bg-charcoal-600 text-white px-5 py-2.5 rounded-xl font-bold transition flex items-center gap-2 shadow-lg shadow-charcoal-600/20"
-            >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"/></svg>
-                Add Table
-            </button>
-        )}
+        <button
+            onClick={() => setShowModal(true)}
+            className="bg-charcoal-800 hover:bg-charcoal-600 text-white px-5 py-2.5 rounded-xl font-bold transition flex items-center gap-2 shadow-lg shadow-charcoal-600/20"
+        >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"/></svg>
+            Add Table
+        </button>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
@@ -128,8 +124,8 @@ function TablesContent() {
           return (
           <div
             key={table._id}
-            onClick={() => handleTableAction(table)}
-            className={`p-6 rounded-2xl shadow-sm flex flex-col align-center text-center justify-between transition-all ${look.card} ${mode === 'selection' && table.status === 'Available' ? 'cursor-pointer ring-offset-2 ring-offset-page hover:ring-2 hover:ring-charcoal-600' : ''} hover:shadow-lg`}
+            onClick={() => selectTable(table)}
+            className={`p-6 rounded-2xl shadow-sm flex flex-col align-center text-center justify-between transition-all ${look.card} ${isSelecting && table.status === 'Available' ? 'cursor-pointer ring-offset-2 ring-offset-page hover:ring-2 hover:ring-charcoal-600' : ''} hover:shadow-lg`}
           >
             <div className="mb-4">
                <div className={`w-16 h-16 rounded-full mx-auto mb-3 flex items-center justify-center ${look.circle}`}>
@@ -139,25 +135,23 @@ function TablesContent() {
                <span className={`inline-flex px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest ${look.badge}`}>{table.status}</span>
             </div>
 
-            {!mode && (
-                <div className={`flex flex-wrap justify-center gap-2 mt-auto pt-4 border-t ${look.divider}`}>
-                    {STATUS_BUTTONS.filter(b => b.status !== table.status).map(b => (
-                      <button
-                        key={b.status}
-                        onClick={(e) => { e.stopPropagation(); updateStatus(table._id, b.status); }}
-                        className={`text-xs px-3 py-1.5 rounded-lg transition font-bold text-center ${b.className}`}
-                      >
-                        {b.label}
-                      </button>
-                    ))}
-                </div>
+            {isSelecting && table.status === 'Available' && (
+                <button className="w-full mb-4 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-500 text-white text-sm font-bold transition">
+                    Select Table
+                </button>
             )}
 
-            {mode === 'selection' && table.status === 'Available' && (
-                <div className={`mt-4 pt-4 border-t ${look.divider}`}>
-                     <p className="text-xs font-bold uppercase tracking-widest">Click to Select</p>
-                </div>
-            )}
+            <div className={`flex flex-wrap justify-center gap-2 mt-auto pt-4 border-t ${look.divider}`}>
+                {STATUS_BUTTONS.filter(b => b.status !== table.status).map(b => (
+                  <button
+                    key={b.status}
+                    onClick={(e) => { e.stopPropagation(); updateStatus(table._id, b.status); }}
+                    className={`text-xs px-3 py-1.5 rounded-lg transition font-bold text-center ${b.className}`}
+                  >
+                    {b.label}
+                  </button>
+                ))}
+            </div>
           </div>
           );
         })}
