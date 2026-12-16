@@ -3,7 +3,7 @@ const Invoice = require("../models/Invoice")
 const Transaction = require("../models/Transaction")
 const Report = require("../models/Report")
 const { sendError } = require("../utils/errors")
-const { applyDebit, applyCredit, findOrCreateAccount, SYSTEM_ACCOUNTS, isInvoicePaid } = require("../utils/ledger")
+const { postDebit, postCredit, findOrCreateAccount, SYSTEM_ACCOUNTS, isInvoicePaid, UNPAID_INVOICE } = require("../utils/ledger")
 
 exports.receivePayment = async (req, res) => {
     try {
@@ -23,69 +23,71 @@ exports.receivePayment = async (req, res) => {
             return res.status(400).json({ message: "Cannot receive payment for a cancelled invoice" })
         }
 
+        // Restaurant orders never record a receivable: they are paid at the counter or on delivery
+        if (invoice.restaurantOrderId) {
+            return res.status(400).json({ message: "Restaurant orders are paid when they are delivered or completed" })
+        }
+
         const cash = await findOrCreateAccount(SYSTEM_ACCOUNTS.cash)
         const receivable = await findOrCreateAccount(SYSTEM_ACCOUNTS.receivable)
+
+        // Mark it paid in one step, so two payments at the same time cannot both go through
+        const paid = await Invoice.findOneAndUpdate(
+            { $and: [{ _id: invoice._id, status: { $ne: "Cancelled" } }, UNPAID_INVOICE] },
+            { $set: { status: "Paid", paymentStatus: "Paid" } },
+            { returnDocument: "after" }
+        )
+        if (!paid) {
+            return res.status(400).json({ message: "Invoice already paid" })
+        }
+        const amount = paid.totalAmount
 
         // Debit Cash
         await Transaction.create({
             account: cash._id,
             type: "debit",
-            amount: invoice.totalAmount,
-            description: `Payment received for invoice ${invoice._id}`
+            amount,
+            description: `Payment received for invoice ${paid._id}`
         })
-        applyDebit(cash, invoice.totalAmount)
-        await cash.save()
+        await postDebit(cash, amount)
 
         // Credit Receivable
         await Transaction.create({
             account: receivable._id,
             type: "credit",
-            amount: invoice.totalAmount,
-            description: `Payment received for invoice ${invoice._id}`
+            amount,
+            description: `Payment received for invoice ${paid._id}`
         })
-        applyCredit(receivable, invoice.totalAmount)
-        await receivable.save()
+        await postCredit(receivable, amount)
 
         // Update transaction status
         await Transaction.updateMany(
-            { invoice: invoice._id },
+            { invoice: paid._id },
             { $set: { status: "Paid" } }
         )
 
         await Report.updateMany(
-            { invoice: invoice._id },
+            { invoice: paid._id },
             { $set: { status: "Paid" } }
         )
-
-        // Double entry check: debit must equal credit
-        const totalDebit = invoice.totalAmount;
-        const totalCredit = invoice.totalAmount;
-        if (totalDebit !== totalCredit) {
-            return res.status(400).json({ message: "Transaction must be balanced (Debit = Credit)" });
-        }
 
         await Report.create({
             debitAccount: cash._id,
             creditAccount: receivable._id,
-            amount: invoice.totalAmount,
+            amount,
             status: "Paid",
-            invoice: invoice._id,
-            customerName: invoice.customerName,
+            invoice: paid._id,
+            customerName: paid.customerName,
             type: "payment"
         })
 
-        // Update status
-        invoice.status = "Paid"
-        invoice.paymentStatus = "Paid"
-        await invoice.save()
-
         // Real-time emit
         if (req.io) {
-            req.io.emit("paymentUpdate", { type: "payment", invoiceId, amount: invoice.totalAmount })
-            req.io.emit("invoiceUpdate", { type: "paymentUpdate", invoice })
+            req.io.emit("paymentUpdate", { type: "payment", invoiceId, amount })
+            req.io.emit("invoiceUpdate", { type: "paymentUpdate", invoice: paid })
         }
 
-        res.json({ message: "Payment Received", invoice })
+        res.json({ message: "Payment Received", invoice: paid })
 
     } catch (err) {
         sendError(res, err)

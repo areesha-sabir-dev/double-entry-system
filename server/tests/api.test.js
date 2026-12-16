@@ -198,6 +198,98 @@ describe("normal mode", () => {
     assert.deepEqual([balance.totalDebit, balance.totalCredit], [200, 200])
   })
 
+  describe("requests that arrive at the same time", () => {
+    const together = (count, request) => Promise.all(Array.from({ length: count }, request))
+    const statuses = (results) => results.map((r) => r.status).sort()
+    const accounts = async () => (await call("GET", "/accounts", { token })).json
+    const total = async (test) => (await accounts()).filter(test).reduce((sum, a) => sum + a.balance, 0)
+    const revenue = () => total((a) => a.category === "Revenue")
+    const cash = () => total((a) => a.purpose === "Cash")
+    const product = async (name, quantity) =>
+      (await call("POST", "/products", { token, body: { name, price: 10, quantity } })).json
+    const stockOf = async (id) => (await call("GET", "/products", { token })).json.find((p) => p._id === id).quantity
+    const sell = (item, quantity = 1) =>
+      call("POST", "/invoices/create", { token, body: { customerName: "Customer", products: [{ product: item._id, quantity }] } })
+    const order = async (item, orderType, quantity = 1) =>
+      (await call("POST", "/restaurant/orders", { token, body: { orderType, items: [{ product: item._id, quantity }] } })).json
+    const setOrder = (id, body) => call("PATCH", `/restaurant/orders/${id}`, { token, body })
+    const balanced = async () => {
+      const res = await call("GET", "/reports/trial-balance", { token })
+      assert.equal(res.status, 200, res.json.message)
+    }
+
+    it("sells the last item only once", async () => {
+      const cake = await product("Cake", 1)
+      assert.deepEqual(statuses(await together(5, () => sell(cake))), [201, 400, 400, 400, 400])
+      assert.equal(await stockOf(cake._id), 0)
+    })
+
+    it("keeps every change to an account balance", async () => {
+      const bun = await product("Bun", 50)
+      const receivableBefore = await total((a) => a.purpose === "Accounts Receivable")
+      await together(10, () => sell(bun))
+      assert.equal(await total((a) => a.purpose === "Accounts Receivable"), receivableBefore + 100)
+      await balanced()
+    })
+
+    it("takes a payment only once", async () => {
+      const { json } = await sell(await product("Pie", 5))
+      const pays = await together(5, () => call("POST", "/payments/pay", { token, body: { invoiceId: json.invoice._id } }))
+      assert.deepEqual(statuses(pays), [200, 400, 400, 400, 400])
+      const payments = (await call("GET", "/reports", { token })).json
+        .filter((r) => r.type === "payment" && r.invoice === json.invoice._id)
+      assert.equal(payments.length, 1)
+      await balanced()
+    })
+
+    it("does not take a payment for a restaurant order, which has no receivable", async () => {
+      const placed = await order(await product("Soup", 5), "Delivery")
+      const res = await call("POST", "/payments/pay", { token, body: { invoiceId: placed.invoiceId } })
+      assert.equal(res.status, 400)
+    })
+
+    it("takes a cancelled order's sale back out of the books, once", async () => {
+      const wrap = await product("Wrap", 10)
+      const [revenueBefore, cashBefore] = [await revenue(), await cash()]
+      const placed = await order(wrap, "Takeaway", 2)
+      assert.equal(await revenue(), revenueBefore + 20)
+
+      const cancels = await together(3, () => setOrder(placed._id, { status: "Cancelled" }))
+      assert.equal(cancels.filter((r) => r.status === 200).length, 1)
+      assert.deepEqual([await revenue(), await cash(), await stockOf(wrap._id)], [revenueBefore, cashBefore, 10])
+      const invoice = (await call("GET", "/invoices", { token })).json.find((i) => i._id === placed.invoiceId)
+      assert.deepEqual([invoice.status, invoice.paymentStatus], ["Cancelled", "Unpaid"])
+      await balanced()
+
+      const done = await order(wrap, "Takeaway")
+      assert.equal((await setOrder(done._id, { status: "Completed" })).status, 200)
+      assert.equal((await setOrder(done._id, { status: "Cancelled" })).status, 400)
+    })
+
+    it("records a delivery's sale once", async () => {
+      const rice = await product("Rice", 10)
+      const revenueBefore = await revenue()
+      const placed = await order(rice, "Delivery", 3)
+      assert.equal(await revenue(), revenueBefore)
+      await together(3, () => setOrder(placed._id, { deliveryStatus: "Delivered" }))
+      assert.equal(await revenue(), revenueBefore + 30)
+      await balanced()
+    })
+
+    it("does not move an account with entries to the other side", async () => {
+      const used = (await accounts()).find((a) => a.purpose === "Accounts Receivable")
+      const res = await call("PUT", `/accounts/${used._id}`, { token, body: { ...used, normalBalance: "Credit" } })
+      assert.equal(res.status, 400)
+      await balanced()
+
+      const { json } = await call("POST", "/accounts", {
+        token, body: { name: "Spare", category: "Asset", purpose: "Other", normalBalance: "Debit" }
+      })
+      const spare = json.account
+      assert.equal((await call("PUT", `/accounts/${spare._id}`, { token, body: { ...spare, normalBalance: "Credit" } })).status, 200)
+    })
+  })
+
   it("ends older logins when the password changes", async () => {
     await wait(1100) // token times are whole seconds
     const res = await call("PUT", "/auth/me", { token, body: { newPassword: "newpass456", currentPassword: "testpass123" } })

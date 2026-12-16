@@ -15,6 +15,12 @@ const suggestNormalBalance = (category) => {
   return debitCategories.includes(category) ? "Debit" : "Credit";
 };
 
+// An account with a balance or entries is part of the books
+const isInUse = async (account) =>
+  Math.abs(account.balance || 0) >= 0.005
+  || Boolean(await Transaction.exists({ account: account._id }))
+  || Boolean(await Report.exists({ $or: [{ debitAccount: account._id }, { creditAccount: account._id }] }));
+
 exports.createAccount = async (req, res) => {
   try {
     const { name, code, category, purpose, normalBalance, description, status } = req.body;
@@ -78,6 +84,16 @@ exports.updateAccount = async (req, res) => {
       return res.status(400).json({ message: purposeMismatchMessage(finalCategory, finalPurpose) });
     }
 
+    // The balance is kept on the account's normal side, so switching sides (or category)
+    // after entries were posted would move it to the wrong column of the trial balance
+    const sideChanged = (normalBalance && normalBalance !== existing.normalBalance)
+      || (category && category !== existing.category);
+    if (sideChanged && await isInUse(existing)) {
+      return res.status(400).json({
+        message: `"${existing.name}" has transactions, so its category and normal balance cannot change. Create a new account instead.`
+      });
+    }
+
     const account = await Account.findByIdAndUpdate(
       req.params.id,
       { name: name?.trim(), code: code?.trim() || "", category, purpose, normalBalance, description: description?.trim() || "", status },
@@ -97,10 +113,7 @@ exports.deleteAccount = async (req, res) => {
     if (!account) return res.status(404).json({ message: "Account not found" });
 
     // Deleting an account that has entries would leave the books unbalanced
-    const inUse = Math.abs(account.balance || 0) >= 0.005
-      || await Transaction.exists({ account: account._id })
-      || await Report.exists({ $or: [{ debitAccount: account._id }, { creditAccount: account._id }] });
-    if (inUse) {
+    if (await isInUse(account)) {
       return res.status(400).json({
         message: `"${account.name}" has transactions, so it cannot be deleted. Edit it and set its status to Inactive instead.`
       });
