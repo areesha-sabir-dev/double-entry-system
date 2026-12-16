@@ -65,7 +65,18 @@ export const AuthProvider = ({ children }) => {
   }
 
   const login = (data) => authenticate("/auth/login", data, "Login failed")
-  const signup = (data) => authenticate("/auth/signup", data, "Signup failed")
+
+  // SIGNUP creates the account only; the new user then logs in on the login page
+  const signup = async (data) => {
+    try {
+      await API.post("/auth/signup", data)
+      toast.success("Account created. Please log in.")
+      return true
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Signup failed")
+      return false
+    }
+  }
 
   // Public demo: log in to the shared demo account, no password needed
   const demoLogin = () => authenticate("/auth/demo", {}, "Could not start the demo")

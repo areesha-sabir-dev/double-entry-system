@@ -58,7 +58,8 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and sign up. The first account becomes the owner.
+Open http://localhost:3000, sign up, then log in. The first account becomes the owner;
+everyone who signs up after that joins as staff.
 
 | Command (in `server`) | What it does |
 |---|---|
@@ -73,7 +74,8 @@ To see the demo locally, set `DEMO_MODE=true` and a separate database whose name
 
 - Passwords are hashed with bcrypt and never returned by the API.
 - All business data needs a login. Changing a password ends every older login.
-- Signup closes after the owner account is created, unless `ALLOW_SIGNUP=true`.
+- With `ALLOW_SIGNUP=true` (the default in `.env.example`) anyone can sign up as staff and then log in;
+  with `false`, signup closes after the owner account is created and the owner adds people.
 - Login attempts, signups and API calls are rate limited.
 - Security headers on the API and the website; only the configured website may call the API from a browser.
 - Prices and totals are worked out on the server, and request values are checked so they cannot run as database queries.

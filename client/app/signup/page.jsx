@@ -2,6 +2,7 @@
 
 import { useState, useContext, useEffect } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
 import { AuthContext } from "../../context/AuthContext"
 import API from "../../services/api"
@@ -9,6 +10,7 @@ import API from "../../services/api"
 export default function Signup() {
 
   const { signup } = useContext(AuthContext)
+  const router = useRouter()
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -33,7 +35,9 @@ export default function Signup() {
     if (password.length < 6) return toast.error("Password must be at least 6 characters")
     setSubmitting(true)
     const ok = await signup({ name: name.trim(), email: email.trim(), password })
-    if (!ok) setSubmitting(false)
+    // The account exists now; the new user logs in on the login page
+    if (ok) router.push("/login")
+    else setSubmitting(false)
   }
 
   if (closed) {
