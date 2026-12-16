@@ -44,7 +44,7 @@ export default function TransactionForm() {
   return (
     <form className="flex flex-col md:flex-row gap-4 bg-surface rounded-2xl shadow-lg p-8 items-center animate-fade-in" onSubmit={submit}>
       <select
-        className="border-2 border-charcoal-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-charcoal-500 transition-all duration-300 w-60 shadow-sm hover:shadow-md"
+        className="border-2 border-plum-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-plum-500 transition-all duration-300 w-60 shadow-sm hover:shadow-md"
         value={debitAccountId}
         onChange={(e) => setDebitAccountId(e.target.value)}
       >
@@ -57,7 +57,7 @@ export default function TransactionForm() {
       </select>
 
       <select
-        className="border-2 border-charcoal-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-charcoal-500 transition-all duration-300 w-60 shadow-sm hover:shadow-md"
+        className="border-2 border-plum-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-plum-500 transition-all duration-300 w-60 shadow-sm hover:shadow-md"
         value={creditAccountId}
         onChange={(e) => setCreditAccountId(e.target.value)}
       >
@@ -79,7 +79,7 @@ export default function TransactionForm() {
 
       <button
         type="submit"
-        className="bg-gradient-to-r from-sage-600 to-charcoal-600 text-white px-6 py-2 rounded-lg font-bold shadow-lg hover:from-charcoal-600 hover:to-sage-600 transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-sage-400 animate-bounce"
+        className="bg-gradient-to-r from-sage-600 to-plum-600 text-white px-6 py-2 rounded-lg font-bold shadow-lg hover:from-plum-600 hover:to-sage-600 transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-sage-400 animate-bounce"
       >
         Add Transaction
       </button>

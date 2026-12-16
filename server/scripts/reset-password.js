@@ -8,7 +8,7 @@ const readline = require("readline")
 const mongoose = require("mongoose")
 const bcrypt = require("bcryptjs")
 const User = require("../models/User")
-const { validateNewUser } = require("../utils/users")
+const { checkPassword } = require("../utils/users")
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: process.stdin.isTTY })
 
@@ -61,16 +61,16 @@ const main = async () => {
     return
   }
 
-  const password = await ask("New password (6-72 characters, typing stays hidden): ", { hidden: true })
+  const password = await ask("New password (8-72 characters with a letter and a number, typing stays hidden): ", { hidden: true })
   const again = await ask("Type the new password again: ", { hidden: true })
 
   if (!password || password !== again) {
     console.log("The two passwords do not match. Nothing was changed.")
     return
   }
-  const check = validateNewUser({ name: user.name, email: user.email, password })
-  if (check.error) {
-    console.log(`${check.error}. Nothing was changed.`)
+  const error = checkPassword(password)
+  if (error) {
+    console.log(`${error}. Nothing was changed.`)
     return
   }
 

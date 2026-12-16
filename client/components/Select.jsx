@@ -129,7 +129,7 @@ export default function Select({ value, onChange, children, className = "", disa
       >
         <span className="truncate">{selected?.label ?? ""}</span>
         <svg
-          className={`w-4 h-4 shrink-0 text-charcoal-500 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`w-4 h-4 shrink-0 text-plum-500 transition-transform ${open ? "rotate-180" : ""}`}
           fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"
         >
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
@@ -142,7 +142,7 @@ export default function Select({ value, onChange, children, className = "", disa
           ref={listRef}
           id={listId}
           role="listbox"
-          className="z-[60] min-w-max max-h-64 overflow-auto rounded-lg border border-charcoal-200 bg-surface py-1 shadow-lg text-sm text-ink"
+          className="z-[60] min-w-max max-h-64 overflow-auto rounded-lg border border-plum-200 bg-surface py-1 shadow-lg text-sm text-ink"
         >
           {options.map((option, index) => {
             const isSelected = index === selectedIndex;
@@ -158,11 +158,11 @@ export default function Select({ value, onChange, children, className = "", disa
                 onClick={() => choose(index)}
                 className={`px-3 py-2 cursor-pointer select-none ${
                   option.disabled
-                    ? "text-charcoal-400 cursor-not-allowed"
+                    ? "text-plum-400 cursor-not-allowed"
                     : isSelected
-                      ? "bg-charcoal-800 text-white font-semibold"
+                      ? "bg-plum-800 text-white font-semibold"
                       : isActive
-                        ? "bg-charcoal-200 text-ink"
+                        ? "bg-plum-200 text-ink"
                         : "text-ink"
                 }`}
               >

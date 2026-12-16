@@ -2,7 +2,7 @@
 const User = require("../models/User")
 const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
-const { validateNewUser, findByEmail, ensureOwner, isDuplicateKeyError } = require("../utils/users")
+const { validateNewUser, checkName, checkEmail, checkPassword, cleanName, cleanEmail, findByEmail, ensureOwner, isDuplicateKeyError } = require("../utils/users")
 const { isDemoMode, isOpenSignupAllowed } = require("../config/settings")
 const { DEMO_USER_ID } = require("../demo/demoData")
 const { blockedMinutes, recordFailure, recordSuccess } = require("../utils/loginLimiter")
@@ -33,6 +33,12 @@ exports.signup = async (req,res)=>{
 
   if(!(await isSignupOpen())){
    return res.status(403).json({ message:"Signup is closed. Ask the owner to add you." })
+  }
+
+  // The signup form has a hidden "website" field that people never see or fill in.
+  // Bots that fill in every field give themselves away, and no account is made.
+  if(String(req.body.website || "").trim()){
+   return res.status(400).json({ message:"Signup failed. Please try again." })
   }
 
   const input = validateNewUser(req.body)
@@ -158,16 +164,18 @@ exports.updateMe = async (req,res)=>{
   const user = await User.findById(req.user._id)
   if(!user) return res.status(404).json({ message:"User not found" })
 
-  const name = req.body.name === undefined ? user.name : String(req.body.name).trim()
-  const email = req.body.email === undefined ? user.email : String(req.body.email).trim().toLowerCase()
+  const name = req.body.name === undefined ? user.name : cleanName(req.body.name)
+  const email = req.body.email === undefined ? String(user.email).toLowerCase() : cleanEmail(req.body.email)
   const newPassword = String(req.body.newPassword || "")
   const currentPassword = String(req.body.currentPassword || "")
 
-  // Reuse the signup rules; a placeholder password is used when it is not being changed
-  const input = validateNewUser({ name, email, password: newPassword || "unchanged" })
-  if(input.error) return res.status(400).json({ message: input.error })
+  // The signup rules apply to what is being changed, so older names and emails still save
+  const nameChanged = name !== user.name
+  const emailChanged = email !== String(user.email).toLowerCase()
+  const error = (nameChanged && checkName(name)) || (emailChanged && checkEmail(email)) || (newPassword && checkPassword(newPassword))
+  if(error) return res.status(400).json({ message: error })
+  const input = { name, email }
 
-  const emailChanged = input.email !== String(user.email).toLowerCase()
   if(emailChanged || newPassword){
    if(!currentPassword){
     return res.status(400).json({ message:"Enter your current password to change your email or password" })

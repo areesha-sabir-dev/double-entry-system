@@ -7,6 +7,7 @@ const bcrypt = require("bcryptjs")
 const User = require("../models/User")
 const Account = require("../models/Account")
 const Product = require("../models/Product")
+const { MENU } = require("../data/menu")
 const Transaction = require("../models/Transaction")
 const Report = require("../models/Report")
 const Invoice = require("../models/Invoice")
@@ -34,13 +35,6 @@ const ACCOUNTS = [
   ["5020", "Electricity", "Expense", "Electricity Expense", "Debit"],
   ["5030", "Gas", "Expense", "Gas Expense", "Debit"],
   ["5040", "Marketing", "Expense", "Marketing Expense", "Debit"]
-]
-
-const PRODUCTS = [
-  ["Chicken Biryani", 450, 80], ["Beef Burger", 550, 60], ["Margherita Pizza", 1200, 35],
-  ["Chicken Karahi", 1600, 25], ["Club Sandwich", 480, 50], ["French Fries", 250, 120],
-  ["Caesar Salad", 520, 30], ["Chocolate Cake", 380, 40], ["Fresh Lime Soda", 180, 150],
-  ["Mineral Water", 80, 200]
 ]
 
 // [days ago, debit account, credit account, amount, description]
@@ -87,7 +81,7 @@ const rebuildDemoData = async () => {
   for (const [code, name, category, purpose, normalBalance] of ACCOUNTS) {
     accounts[name] = new Account({ code, name, category, purpose, normalBalance })
   }
-  const products = PRODUCTS.map(([name, price, quantity]) => new Product({ name, price, quantity }))
+  const products = MENU.map((item) => new Product(item))
   const tables = [2, 2, 4, 4, 6, 8].map((capacity, i) => new RestaurantTable({
     tableNo: `T${i + 1}`, capacity, status: ["Available", "Occupied", "Available", "Reserved", "Occupied", "Available"][i]
   }))

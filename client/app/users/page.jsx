@@ -67,11 +67,11 @@ export default function UsersPage() {
         <main className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-8">
           <header>
             <h1 className="text-2xl sm:text-4xl font-extrabold text-ink">Users</h1>
-            <p className="text-slate-600 mt-2">People who can log in to this system. Only the owner can add or remove them.</p>
+            <p className="text-lilac-600 mt-2">People who can log in to this system. Only the owner can add or remove them.</p>
           </header>
 
           {!isOwner ? (
-            <p className="glass-card p-8 text-center text-slate-600">Only the owner can manage users.</p>
+            <p className="glass-card p-8 text-center text-lilac-600">Only the owner can manage users.</p>
           ) : (
             <div className="grid md:grid-cols-5 gap-8 items-start">
               <form onSubmit={handleAdd} className="glass-card p-6 space-y-4 md:col-span-2">
@@ -80,25 +80,25 @@ export default function UsersPage() {
                   value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                 <input className="w-full input-glass" type="email" placeholder="Email" autoComplete="off"
                   value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-                <input className="w-full input-glass" type="password" placeholder="Password (6–72 characters)" autoComplete="new-password" maxLength={72}
+                <input className="w-full input-glass" type="password" placeholder="Password (8+ characters, a letter and a number)" autoComplete="new-password" maxLength={72}
                   value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-                <p className="text-xs text-slate-600">Give them this email and password so they can log in.</p>
-                <button type="submit" disabled={submitting} className="w-full btn-primary bg-charcoal-800 hover:bg-charcoal-600 disabled:opacity-60">
+                <p className="text-xs text-lilac-600">Give them this email and password so they can log in.</p>
+                <button type="submit" disabled={submitting} className="w-full btn-primary bg-plum-800 hover:bg-plum-600 disabled:opacity-60">
                   {submitting ? "Adding..." : "Add user"}
                 </button>
               </form>
 
               <section className="glass-card p-6 md:col-span-3 space-y-3">
                 <h2 className="text-lg font-semibold">All users</h2>
-                {loading && <p className="text-slate-600 text-sm">Loading…</p>}
+                {loading && <p className="text-lilac-600 text-sm">Loading…</p>}
                 {users.map((u) => (
-                  <div key={u._id} className="flex items-center justify-between p-3 rounded-xl bg-inset border border-slate-200">
+                  <div key={u._id} className="flex items-center justify-between p-3 rounded-xl bg-inset border border-lilac-200">
                     <div>
                       <p className="font-semibold text-ink">{u.name}</p>
-                      <p className="text-xs text-slate-600">{u.email}</p>
+                      <p className="text-xs text-lilac-600">{u.email}</p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded ${u.role === "owner" ? "bg-charcoal-600/20 text-ink" : "bg-slate-500/20 text-slate-700"}`}>
+                      <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded ${u.role === "owner" ? "bg-plum-600/20 text-ink" : "bg-lilac-500/20 text-lilac-700"}`}>
                         {u.role || "staff"}
                       </span>
                       {u.role !== "owner" && (

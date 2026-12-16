@@ -1,44 +1,57 @@
 @import "tailwindcss";
 
 /*
-  Brand palette
-  - Charcoal #2F3437 (charcoal-800): sidebar, text, buttons, chart
-  - Steel blue #CBD5E1 (page): page background
-  - Light steel #E2E8F0 (surface): cards and panels
-  - Dark grey #2F3437 (sidebar): left menu
+  Brand palette (purple)
+  - Plum #3A1A60 (plum-800): sidebar, buttons, chart
+  - Deep plum #2E1A47 (ink): text
+  - Light lilac #D5C9EA (page): page background
+  - Pale lilac #E9E1F4 (surface): cards and panels
+  - Lilac (lilac-*): borders and secondary text, in place of Tailwind's grey slate
   - Sage grey #4F6A5B (sage-600): money received, positive states
   - Mauve grey #765252 (mauve-600): money going out, delete, errors
   - Amber #B96B12 (amber-600): pending items, cautions
 */
 @theme {
-  --color-page: #CBD5E1;      /* steel blue page */
-  --color-surface: #E2E8F0;   /* cards and panels */
-  --color-inset: #D5DDE8;     /* boxes inside cards */
+  --color-page: #D5C9EA;      /* light lilac page */
+  --color-surface: #E9E1F4;   /* cards and panels */
+  --color-inset: #DED3EF;     /* boxes inside cards */
 
-  /* Sidebar (dark grey) */
-  --color-sidebar: #2F3437;
-  --color-sidebar-hover: #3B4145;
-  --color-sidebar-active: #4A5156;
-  --color-sidebar-border: #262A2D;
-  --color-sidebar-text: #D6D9DC;
-  --color-sidebar-muted: #9AA1A7;
+  /* Sidebar (plum) */
+  --color-sidebar: #3A1A60;
+  --color-sidebar-hover: #4A2577;
+  --color-sidebar-active: #5B2F92;
+  --color-sidebar-border: #2C1249;
+  --color-sidebar-text: #ECE4F7;
+  --color-sidebar-muted: #C6B4E4;
 
-  /* Text: same dark grey as the sidebar */
-  --color-ink: #2F3437;
-  --color-ink-soft: #4A5156;
+  /* Text: deep plum, dark enough to read on every light lilac background */
+  --color-ink: #2E1A47;
+  --color-ink-soft: #3A1A60;
 
-  /* Charcoal grey: 800 is the sidebar colour; used for text, buttons, chart */
-  --color-charcoal-50: #F2F3F4;
-  --color-charcoal-100: #E3E5E7;
-  --color-charcoal-200: #C8CCD0;
-  --color-charcoal-300: #A3A9AE;
-  --color-charcoal-400: #7B8288;
-  --color-charcoal-500: #5C6369;
-  --color-charcoal-600: #4A5156;
-  --color-charcoal-700: #3B4145;
-  --color-charcoal-800: #2F3437;
-  --color-charcoal-900: #24282B;
-  --color-charcoal-950: #181B1D;
+  /* Plum: 800 is the sidebar colour; used for buttons, accents and the chart */
+  --color-plum-50: #F6F2FB;
+  --color-plum-100: #ECE4F7;
+  --color-plum-200: #D9C9EF;
+  --color-plum-300: #BFA3E3;
+  --color-plum-400: #9F77D3;
+  --color-plum-500: #8455C2;
+  --color-plum-600: #5B2F92;
+  --color-plum-700: #4A2577;
+  --color-plum-800: #3A1A60;
+  --color-plum-900: #2C1249;
+  --color-plum-950: #1E0B33;
+
+  /* Lilac: light purple greys for borders, dividers and secondary text */
+  --color-lilac-50: #F7F4FB;
+  --color-lilac-100: #EFE9F7;
+  --color-lilac-200: #D5C8EA;
+  --color-lilac-300: #C2B1DF;
+  --color-lilac-400: #9F8BC4;
+  --color-lilac-500: #5E4A84;
+  --color-lilac-600: #5A4779;
+  --color-lilac-700: #3D2E58;
+  --color-lilac-800: #2F2346;
+  --color-lilac-900: #21182F;
 
   /* Sage grey: grey with a green hint, for money in / positive states */
   --color-sage-50: #F1F4F2;
@@ -77,13 +90,13 @@
 }
 
 :root {
-  --background: #CBD5E1;
-  --foreground: #2F3437;
-  --card-bg: #E2E8F0;
-  --card-border: #B8C4D4;     /* subtle */
-  --input-border: #AEBBCC;
-  --accent: #2F3437;          /* charcoal, same as sidebar */
-  --accent-hover: #3B4145;
+  --background: #D5C9EA;
+  --foreground: #2E1A47;
+  --card-bg: #E9E1F4;
+  --card-border: #C7B7E2;     /* subtle */
+  --input-border: #B4A2D8;
+  --accent: #3A1A60;          /* plum, same as sidebar */
+  --accent-hover: #4A2577;
 }
 
 body {
@@ -99,13 +112,13 @@ body {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(47, 52, 55, 0.06);
+  box-shadow: 0 1px 2px rgba(58, 26, 96, 0.06);
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .glass-card:hover {
-  border-color: #98A6BB;
-  box-shadow: 0 4px 12px rgba(47, 52, 55, 0.10);
+  border-color: #A68ED1;
+  box-shadow: 0 4px 12px rgba(58, 26, 96, 0.10);
 }
 
 .btn-primary {
@@ -120,7 +133,7 @@ body {
 
 .btn-primary:hover {
   background: var(--accent-hover);
-  box-shadow: 0 4px 12px rgba(47, 52, 55, 0.18);
+  box-shadow: 0 4px 12px rgba(58, 26, 96, 0.18);
 }
 
 .btn-primary:disabled {
@@ -130,7 +143,7 @@ body {
 
 /* Inputs and selects */
 .input-glass {
-  background: #D5DDE8;
+  background: #DED3EF;
   border: 1px solid var(--input-border);
   border-radius: 8px;
   padding: 10px;
@@ -140,13 +153,31 @@ body {
 }
 
 .input-glass::placeholder {
-  color: #7B8288;
+  color: #5E4A84;
 }
 
 .input-glass:focus {
-  background: #E9EEF4;
+  background: #F6F2FB;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(47, 52, 55, 0.12);
+  box-shadow: 0 0 0 3px rgba(58, 26, 96, 0.12);
+}
+
+/* A field whose value breaks a rule (the message sits under it) */
+.input-glass[aria-invalid="true"] {
+  border-color: #8A4545;
+}
+
+.input-glass[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(138, 69, 69, 0.15);
+}
+
+/* Off-screen field that only bots fill in (see the signup page) */
+.bot-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 .badge {
@@ -172,16 +203,16 @@ body {
 /* Dropdown lists (the menu that opens from a <select>) in theme colours */
 select {
   color-scheme: light;
-  accent-color: #2F3437;
+  accent-color: #3A1A60;
 }
 
 select option {
-  background: #E2E8F0;
-  color: #2F3437;
+  background: #E9E1F4;
+  color: #2E1A47;
 }
 
 select option:checked {
-  background: #2F3437;
+  background: #3A1A60;
   color: #FFFFFF;
 }
 

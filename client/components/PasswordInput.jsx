@@ -16,7 +16,7 @@ export default function PasswordInput({ className = "", ...props }) {
         aria-label={visible ? "Hide password" : "Show password"}
         aria-pressed={visible}
         title={visible ? "Hide password" : "Show password"}
-        className="absolute inset-y-0 right-0 flex items-center justify-center w-12 rounded-r-lg text-slate-600 hover:text-ink focus-visible:outline-2 focus-visible:outline-charcoal-600"
+        className="absolute inset-y-0 right-0 flex items-center justify-center w-12 rounded-r-lg text-lilac-600 hover:text-ink focus-visible:outline-2 focus-visible:outline-plum-600"
       >
         {visible ? (
           // Eye with a line through it: click to hide

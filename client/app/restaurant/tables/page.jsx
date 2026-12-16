@@ -66,31 +66,31 @@ function TablesContent() {
   // Grey shades only: light = free, medium + dashed = reserved, dark = in use
   const STATUS_STYLES = {
     Available: {
-      card: "bg-surface border border-charcoal-200 text-charcoal-800",
-      circle: "bg-charcoal-100",
-      badge: "bg-charcoal-100 text-charcoal-800 border border-charcoal-200",
-      divider: "border-charcoal-200",
+      card: "bg-surface border border-plum-200 text-plum-800",
+      circle: "bg-plum-100",
+      badge: "bg-plum-100 text-plum-800 border border-plum-200",
+      divider: "border-plum-200",
     },
     Reserved: {
-      card: "bg-charcoal-200 border-2 border-dashed border-charcoal-500 text-charcoal-900",
-      circle: "bg-charcoal-100",
-      badge: "bg-charcoal-500 text-white",
-      divider: "border-charcoal-400",
+      card: "bg-plum-200 border-2 border-dashed border-plum-500 text-plum-900",
+      circle: "bg-plum-100",
+      badge: "bg-plum-500 text-white",
+      divider: "border-plum-400",
     },
     Occupied: {
-      card: "bg-charcoal-800 border border-charcoal-900 text-white",
-      circle: "bg-charcoal-700",
-      badge: "bg-charcoal-600 text-white",
-      divider: "border-charcoal-600",
+      card: "bg-plum-800 border border-plum-900 text-white",
+      circle: "bg-plum-700",
+      badge: "bg-plum-600 text-white",
+      divider: "border-plum-600",
     },
   };
   const statusStyle = (status) => STATUS_STYLES[status] || STATUS_STYLES.Available;
 
   // Action buttons use the shade of the status they switch to
   const STATUS_BUTTONS = [
-    { status: "Available", label: "Set Available", className: "bg-charcoal-100 text-charcoal-800 border border-charcoal-300 hover:bg-charcoal-50" },
-    { status: "Reserved", label: "Set Reserved", className: "bg-charcoal-400 text-white hover:bg-charcoal-500" },
-    { status: "Occupied", label: "Set Occupied", className: "bg-charcoal-800 text-white border border-charcoal-600 hover:bg-charcoal-700" },
+    { status: "Available", label: "Set Available", className: "bg-plum-100 text-plum-800 border border-plum-300 hover:bg-plum-50" },
+    { status: "Reserved", label: "Set Reserved", className: "bg-plum-500 text-white hover:bg-plum-600" },
+    { status: "Occupied", label: "Set Occupied", className: "bg-plum-800 text-white border border-plum-600 hover:bg-plum-700" },
   ];
 
   return (
@@ -105,13 +105,13 @@ function TablesContent() {
             <svg className="w-8 h-8 text-ink-soft" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
             {isSelecting ? "Select a Table" : "Table Management"}
           </h1>
-          <p className="text-slate-600 mt-1">
+          <p className="text-lilac-600 mt-1">
               {isSelecting ? "Choose an available table for the order. You can also add a table or change its status here." : "Manage restaurant seating and availability"}
           </p>
         </div>
         <button
             onClick={() => setShowModal(true)}
-            className="bg-charcoal-800 hover:bg-charcoal-600 text-white px-5 py-2.5 rounded-xl font-bold transition flex items-center gap-2 shadow-lg shadow-charcoal-600/20"
+            className="bg-plum-800 hover:bg-plum-600 text-white px-5 py-2.5 rounded-xl font-bold transition flex items-center gap-2 shadow-lg shadow-plum-600/20"
         >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"/></svg>
             Add Table
@@ -125,7 +125,7 @@ function TablesContent() {
           <div
             key={table._id}
             onClick={() => selectTable(table)}
-            className={`p-6 rounded-2xl shadow-sm flex flex-col align-center text-center justify-between transition-all ${look.card} ${isSelecting && table.status === 'Available' ? 'cursor-pointer ring-offset-2 ring-offset-page hover:ring-2 hover:ring-charcoal-600' : ''} hover:shadow-lg`}
+            className={`p-6 rounded-2xl shadow-sm flex flex-col align-center text-center justify-between transition-all ${look.card} ${isSelecting && table.status === 'Available' ? 'cursor-pointer ring-offset-2 ring-offset-page hover:ring-2 hover:ring-plum-600' : ''} hover:shadow-lg`}
           >
             <div className="mb-4">
                <div className={`w-16 h-16 rounded-full mx-auto mb-3 flex items-center justify-center ${look.circle}`}>
@@ -155,25 +155,25 @@ function TablesContent() {
           </div>
           );
         })}
-        {tables.length === 0 && <p className="text-slate-600 mt-4 col-span-full">No tables found.</p>}
+        {tables.length === 0 && <p className="text-lilac-600 mt-4 col-span-full">No tables found.</p>}
       </div>
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm px-4">
-          <div className="bg-surface border border-slate-200 w-full max-w-md rounded-2xl p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-lilac-900/40 backdrop-blur-sm px-4">
+          <div className="bg-surface border border-lilac-200 w-full max-w-md rounded-2xl p-6 shadow-2xl">
             <h2 className="text-xl font-bold text-ink mb-6">Add New Table</h2>
             <form onSubmit={createTable} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Table Number</label>
-                <input required type="text" className="w-full bg-inset border border-slate-200 rounded-xl px-4 py-2.5 text-ink focus:border-charcoal-600 focus:ring-1 focus:ring-charcoal-600 outline-none transition" value={newTable.tableNo} onChange={(e) => setNewTable({...newTable, tableNo: e.target.value})} />
+                <label className="block text-sm font-medium text-lilac-700 mb-1">Table Number</label>
+                <input required type="text" className="w-full bg-inset border border-lilac-200 rounded-xl px-4 py-2.5 text-ink focus:border-plum-600 focus:ring-1 focus:ring-plum-600 outline-none transition" value={newTable.tableNo} onChange={(e) => setNewTable({...newTable, tableNo: e.target.value})} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Capacity (Seats)</label>
-                <input required type="number" min="1" className="w-full bg-inset border border-slate-200 rounded-xl px-4 py-2.5 text-ink focus:border-charcoal-600 focus:ring-1 focus:ring-charcoal-600 outline-none transition" value={newTable.capacity} onChange={(e) => setNewTable({...newTable, capacity: Number(e.target.value)})} />
+                <label className="block text-sm font-medium text-lilac-700 mb-1">Capacity (Seats)</label>
+                <input required type="number" min="1" className="w-full bg-inset border border-lilac-200 rounded-xl px-4 py-2.5 text-ink focus:border-plum-600 focus:ring-1 focus:ring-plum-600 outline-none transition" value={newTable.capacity} onChange={(e) => setNewTable({...newTable, capacity: Number(e.target.value)})} />
               </div>
               <div className="flex gap-3 mt-8">
-                <button type="button" onClick={() => setShowModal(false)} className="flex-1 px-4 py-2.5 rounded-xl font-bold text-slate-700 bg-inset hover:bg-slate-200 transition">Cancel</button>
-                <button type="submit" className="flex-1 px-4 py-2.5 rounded-xl font-bold text-white bg-charcoal-800 hover:bg-charcoal-600 transition shadow-lg shadow-charcoal-600/20">Save Table</button>
+                <button type="button" onClick={() => setShowModal(false)} className="flex-1 px-4 py-2.5 rounded-xl font-bold text-lilac-700 bg-inset hover:bg-lilac-200 transition">Cancel</button>
+                <button type="submit" className="flex-1 px-4 py-2.5 rounded-xl font-bold text-white bg-plum-800 hover:bg-plum-600 transition shadow-lg shadow-plum-600/20">Save Table</button>
               </div>
             </form>
           </div>

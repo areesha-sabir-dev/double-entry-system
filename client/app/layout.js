@@ -20,7 +20,7 @@ export default function RootLayout({ children }) {
 
     </AuthProvider>
 
-    <Toaster position="top-right" toastOptions={{ style: { background: "#E2E8F0", color: "#2F3437", border: "1px solid #B8C4D4" } }} />
+    <Toaster position="top-right" toastOptions={{ style: { background: "#E9E1F4", color: "#2E1A47", border: "1px solid #C7B7E2" } }} />
 
    </body>
   </html>

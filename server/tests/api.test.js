@@ -20,6 +20,7 @@ const SECRET = crypto.randomBytes(32).toString("hex")
 // Throwaway databases, erased before and after the run
 const NORMAL_DB = "accounting_autotest_tmp"
 const DEMO_DB = "accounting_autotest_tmp_demo"
+const OLD_DB = "accounting_autotest_tmp_old"
 
 const uri = (name) => {
   const url = new URL(process.env.MONGO_URI || "mongodb://127.0.0.1:27017")
@@ -37,7 +38,7 @@ const db = async (name, work) => {
   }
 }
 const dropTestDatabases = async () => {
-  for (const name of [NORMAL_DB, DEMO_DB]) await db(name, (c) => c.dropDatabase())
+  for (const name of [NORMAL_DB, DEMO_DB, OLD_DB]) await db(name, (c) => c.dropDatabase())
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -80,6 +81,13 @@ const call = async (method, url, { token, body, raw, headers } = {}) => {
 }
 
 const person = (name) => ({ name, email: `${name}@example.test`, password: "testpass123" })
+
+// Products come from the menu, not the API, so tests put them straight into the database
+const addProduct = (name, quantity, price = 10) => db(NORMAL_DB, async (c) => {
+  const { insertedId } = await c.collection("products").insertOne({ name, price, quantity })
+  return { _id: String(insertedId), name }
+})
+const { MENU } = require("../data/menu")
 
 before(dropTestDatabases)
 after(async () => {
@@ -165,8 +173,7 @@ describe("normal mode", () => {
     const anything = { $ne: null }
     assert.equal((await call("POST", "/auth/login", { body: { email: anything, password: anything } })).status, 400)
 
-    await call("POST", "/products", { token, body: { name: "Tea", price: 50, quantity: 10 } })
-    const [tea] = (await call("GET", "/products", { token })).json
+    const tea = await addProduct("Tea", 10, 50)
     const sell = (products) => call("POST", "/invoices/create", { token, body: { customerName: "Customer", products } })
     assert.equal((await sell([{ product: anything, quantity: 1 }])).status, 400)
     assert.equal((await sell([{ product: tea._id, quantity: 6 }, { product: tea._id, quantity: 6 }])).status, 400)
@@ -205,8 +212,7 @@ describe("normal mode", () => {
     const total = async (test) => (await accounts()).filter(test).reduce((sum, a) => sum + a.balance, 0)
     const revenue = () => total((a) => a.category === "Revenue")
     const cash = () => total((a) => a.purpose === "Cash")
-    const product = async (name, quantity) =>
-      (await call("POST", "/products", { token, body: { name, price: 10, quantity } })).json
+    const product = (name, quantity) => addProduct(name, quantity)
     const stockOf = async (id) => (await call("GET", "/products", { token })).json.find((p) => p._id === id).quantity
     const sell = (item, quantity = 1) =>
       call("POST", "/invoices/create", { token, body: { customerName: "Customer", products: [{ product: item._id, quantity }] } })
@@ -290,6 +296,29 @@ describe("normal mode", () => {
     })
   })
 
+  it("only adds stock to products, which come from the menu", async () => {
+    const juice = await addProduct("Juice", 0)
+    const addStock = (amount, id = juice._id) => call("PATCH", `/products/${id}/stock`, { token, body: { amount } })
+    const stock = async () => (await call("GET", "/products", { token })).json.find((p) => p._id === juice._id).quantity
+
+    assert.equal((await addStock(5)).json.quantity, 5)
+    for (const bad of [0, -3, 2.5, "", "ten", 10001, { $gt: 0 }]) {
+      assert.equal((await addStock(bad)).status, 400, `amount ${JSON.stringify(bad)}`)
+    }
+    assert.equal((await addStock(5, "not-an-id")).status, 404)
+    assert.equal(await stock(), 5)
+
+    // Two people adding stock at the same moment both count
+    await Promise.all(Array.from({ length: 5 }, () => addStock(2)))
+    assert.equal(await stock(), 15)
+
+    // Products are not made, changed or deleted through the API any more
+    assert.equal((await call("POST", "/products", { token, body: { name: "New", price: 1, quantity: 1 } })).status, 404)
+    assert.equal((await call("PUT", `/products/${juice._id}`, { token, body: { price: 1 } })).status, 404)
+    assert.equal((await call("DELETE", `/products/${juice._id}`, { token })).status, 404)
+    assert.equal(await stock(), 15)
+  })
+
   it("ends older logins when the password changes", async () => {
     await wait(1100) // token times are whole seconds
     const res = await call("PUT", "/auth/me", { token, body: { newPassword: "newpass456", currentPassword: "testpass123" } })
@@ -318,13 +347,76 @@ describe("with ALLOW_SIGNUP=true", () => {
     const { json } = await call("POST", "/auth/signup", { body: person("staff") })
     assert.equal(json.user.role, "staff")
     assert.equal((await call("GET", "/users", { token: json.token })).status, 403)
+    const [first] = (await call("GET", "/products", { token: json.token })).json
+    const restocked = await call("PATCH", `/products/${first._id}/stock`, { token: json.token, body: { amount: 3 } })
+    assert.equal(restocked.json.quantity, first.quantity + 3)
+  })
+
+  it("refuses names, emails and passwords that break the rules", async () => {
+    const signup = (changes) => call("POST", "/auth/signup", { body: { ...person("checker"), ...changes } })
+    const refused = [
+      [{ name: "A" }, "Name must be at least 2 characters"],
+      [{ name: "Ali 123" }, "Name can only have letters, spaces, dots, apostrophes and hyphens"],
+      [{ email: "checker@example" }, "Please enter a valid email address"],
+      [{ password: "short1" }, "Password must be at least 8 characters"],
+      [{ password: "onlyletters" }, "Password must have at least one letter and one number"],
+    ]
+    for (const [changes, message] of refused) {
+      const res = await signup(changes)
+      assert.equal(res.status, 400, message)
+      assert.equal(res.json.message, message)
+    }
+    const urdu = await signup({ name: "  عائشہ   صابر ", email: "Urdu@Example.TEST" })
+    assert.equal(urdu.status, 200)
+    assert.equal(urdu.json.user.name, "عائشہ صابر")
+    assert.equal(urdu.json.user.email, "urdu@example.test")
+  })
+
+  it("makes no account when the hidden bot field is filled in", async () => {
+    const bot = await call("POST", "/auth/signup", { body: { ...person("robot"), website: "http://spam.example" } })
+    assert.equal(bot.status, 400)
+    const login = await call("POST", "/auth/login", { body: { email: "robot@example.test", password: "testpass123" } })
+    assert.equal(login.status, 400)
+  })
+})
+
+describe("a database from an older version", () => {
+  // Older versions allowed only one account without a code, which stopped
+  // the system from adding its Cash Account, so no restaurant order could be placed
+  before(async () => {
+    await db(OLD_DB, async (c) => {
+      await c.collection("accounts").createIndex({ code: 1 }, { unique: true, sparse: true })
+      await c.collection("accounts").insertOne({
+        name: "Restaurant Sales Account", code: "", category: "Revenue", purpose: "Food Sales",
+        normalBalance: "Credit", status: "Active", balance: 0
+      })
+      await c.collection("products").insertOne({ name: "Tea", price: 50, quantity: 10 })
+    })
+    assert.equal(await start({ MONGO_URI: uri(OLD_DB) }), "up")
+  })
+  after(stop)
+
+  it("takes restaurant orders, and still keeps filled-in account codes unique", async () => {
+    const { json: { token } } = await call("POST", "/auth/signup", { body: person("cafe") })
+    const [tea] = (await call("GET", "/products", { token })).json
+    for (const orderType of ["Takeaway", "Dine-In"]) {
+      const res = await call("POST", "/restaurant/orders", { token, body: { orderType, items: [{ product: tea._id, quantity: 1 }] } })
+      assert.equal(res.status, 201, `${orderType}: ${res.json?.message}`)
+    }
+    const account = (code, name) => call("POST", "/accounts", {
+      token, body: { name, code, category: "Expense", purpose: "Other", normalBalance: "Debit" }
+    })
+    assert.equal((await account("7000", "Repairs")).status, 201)
+    assert.notEqual((await account("7000", "Cleaning")).status, 201)
   })
 })
 
 describe("demo mode", () => {
   let token
-  const addJunk = () => call("POST", "/products", { token, body: { name: "Visitor junk", price: 1, quantity: 1 } })
-  const productNames = async () => (await call("GET", "/products", { token })).json.map((p) => p.name)
+  // A visitor's change: 777 more mineral water
+  const water = async () => (await call("GET", "/products", { token })).json.find((p) => p.name === "Mineral Water")
+  const addJunk = async () => call("PATCH", `/products/${(await water())._id}/stock`, { token, body: { amount: 777 } })
+  const startingWater = MENU.find((item) => item.name === "Mineral Water").quantity
 
   before(async () => {
     assert.equal(await start({ MONGO_URI: uri(DEMO_DB), DEMO_MODE: "true", ALLOW_SIGNUP: "true" }), "up")
@@ -382,10 +474,11 @@ describe("demo mode", () => {
   })
 
   it("keeps visitors' changes when the server restarts before a reset is due", async () => {
+    const before = (await water()).quantity
     await addJunk()
     await stop()
     assert.equal(await start({ MONGO_URI: uri(DEMO_DB), DEMO_MODE: "true" }), "up")
-    assert.ok((await productNames()).includes("Visitor junk"))
+    assert.equal((await water()).quantity, before + 777)
   })
 
   it("rebuilds once when several copies of the server start together", async () => {
@@ -407,13 +500,13 @@ describe("demo mode", () => {
     const outputs = await Promise.all(copies)
     assert.ok(outputs.every((output) => output.includes("Server running")))
     assert.equal(outputs.filter((output) => output.includes("Demo data rebuilt")).length, 1)
-    assert.equal(await db(DEMO_DB, (c) => c.collection("products").countDocuments()), 10)
+    assert.equal(await db(DEMO_DB, (c) => c.collection("products").countDocuments()), MENU.length)
   })
 
   it("clears visitors' changes on schedule, without logging them out", async () => {
     await start({ MONGO_URI: uri(DEMO_DB), DEMO_MODE: "true", DEMO_RESET_HOURS: "0.001" }) // 3.6 seconds
     await addJunk()
     await wait(4000)
-    assert.ok(!(await productNames()).includes("Visitor junk"))
+    assert.equal((await water()).quantity, startingWater)
   })
 })

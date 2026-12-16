@@ -2,7 +2,6 @@
 
 import { createContext, useEffect, useMemo, useSyncExternalStore } from "react"
 import { usePathname, useRouter } from "next/navigation"
-import toast from "react-hot-toast"
 import API from "../services/api"
 import { getToken, getUserJson, saveAuth, clearAuth, subscribe } from "../utils/authStore"
 
@@ -52,29 +51,31 @@ export const AuthProvider = ({ children }) => {
     return () => { cancelled = true }
   }, [token])
 
-  // LOGIN / SIGNUP return true on success; errors are shown as a toast
+  // The server's own message, or a plain one when it could not be reached
+  const errorMessage = (error, fallback) =>
+    error.response?.data?.message || (error.response ? fallback : "Could not reach the server. Check your internet and try again.")
+
+  // Login, signup and the demo return { ok: true } or { ok: false, message }.
+  // The login and signup pages show the message on the form itself, not as a pop-up.
   const authenticate = async (url, data, fallbackMessage) => {
     try {
       const res = await API.post(url, data)
       saveAuth(res.data.token, res.data.user)
-      return true
+      return { ok: true }
     } catch (error) {
-      toast.error(error.response?.data?.message || fallbackMessage)
-      return false
+      return { ok: false, message: errorMessage(error, fallbackMessage) }
     }
   }
 
-  const login = (data) => authenticate("/auth/login", data, "Login failed")
+  const login = (data) => authenticate("/auth/login", data, "Login failed. Please try again.")
 
   // SIGNUP creates the account only; the new user then logs in on the login page
   const signup = async (data) => {
     try {
       await API.post("/auth/signup", data)
-      toast.success("Account created. Please log in.")
-      return true
+      return { ok: true }
     } catch (error) {
-      toast.error(error.response?.data?.message || "Signup failed")
-      return false
+      return { ok: false, message: errorMessage(error, "Signup failed. Please try again.") }
     }
   }
 

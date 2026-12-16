@@ -127,8 +127,8 @@ export default function Dashboard() {
         {
           label: 'Daily Invoice Volume (Rs)',
           data: data,
-          borderColor: '#2F3437',
-          backgroundColor: 'rgba(47, 52, 55, 0.08)',
+          borderColor: '#3A1A60',
+          backgroundColor: 'rgba(58, 26, 96, 0.10)',
           tension: 0.4,
           fill: true,
         }
@@ -143,8 +143,8 @@ export default function Dashboard() {
       legend: { display: false },
     },
     scales: {
-      x: { grid: { display: false, color: "#e2e8f0" }, ticks: { color: "#7B8288" } },
-      y: { grid: { color: "#EEF1F5" }, ticks: { color: "#7B8288" } }
+      x: { grid: { display: false, color: "#D5C8EA" }, ticks: { color: "#5E4A84" } },
+      y: { grid: { color: "#DED3EF" }, ticks: { color: "#5E4A84" } }
     }
   };
 
@@ -160,7 +160,7 @@ export default function Dashboard() {
               <h1 className="text-2xl sm:text-4xl font-extrabold text-ink tracking-tight">
                 Dashboard Overview
               </h1>
-              <p className="text-slate-600 mt-2">Welcome back. Here is what&apos;s happening with your finances today.</p>
+              <p className="text-lilac-600 mt-2">Welcome back. Here is what&apos;s happening with your finances today.</p>
             </div>
             
             <div></div>
@@ -170,25 +170,25 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="glass-card p-6 relative overflow-hidden group">
               <div className="absolute -right-4 -top-4 w-24 h-24 bg-sage-500/10 rounded-full blur-2xl group-hover:bg-sage-500/20 transition-all"></div>
-              <p className="text-sm font-bold text-slate-600 mb-1">Total Received</p>
+              <p className="text-sm font-bold text-lilac-600 mb-1">Total Received</p>
               <h3 className="text-3xl font-black text-sage-600">Rs {stats.totalSales.toLocaleString()}</h3>
             </div>
             
             <div className="glass-card p-6 relative overflow-hidden group">
               <div className="absolute -right-4 -top-4 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all"></div>
-              <p className="text-sm font-bold text-slate-600 mb-1">Pending Receivables</p>
+              <p className="text-sm font-bold text-lilac-600 mb-1">Pending Receivables</p>
               <h3 className="text-3xl font-black text-amber-600">Rs {stats.totalPending.toLocaleString()}</h3>
             </div>
 
             <div className="glass-card p-6 relative overflow-hidden group">
-              <div className="absolute -right-4 -top-4 w-24 h-24 bg-charcoal-600/10 rounded-full blur-2xl group-hover:bg-charcoal-600/20 transition-all"></div>
-              <p className="text-sm font-bold text-slate-600 mb-1">Available Cash/Bank</p>
+              <div className="absolute -right-4 -top-4 w-24 h-24 bg-plum-600/10 rounded-full blur-2xl group-hover:bg-plum-600/20 transition-all"></div>
+              <p className="text-sm font-bold text-lilac-600 mb-1">Available Cash/Bank</p>
               <h3 className="text-3xl font-black text-ink">Rs {stats.cashBalance.toLocaleString()}</h3>
             </div>
 
             <div className="glass-card p-6 relative overflow-hidden group">
-              <div className="absolute -right-4 -top-4 w-24 h-24 bg-charcoal-600/10 rounded-full blur-2xl group-hover:bg-charcoal-600/20 transition-all"></div>
-              <p className="text-sm font-bold text-slate-600 mb-1">Products in Stock</p>
+              <div className="absolute -right-4 -top-4 w-24 h-24 bg-plum-600/10 rounded-full blur-2xl group-hover:bg-plum-600/20 transition-all"></div>
+              <p className="text-sm font-bold text-lilac-600 mb-1">Products in Stock</p>
               <h3 className="text-3xl font-black text-ink">{stats.productsCount}</h3>
             </div>
           </div>

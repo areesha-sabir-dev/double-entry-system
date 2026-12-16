@@ -15,7 +15,9 @@ themselves to a double-entry ledger, so the books always balance.
 - Invoices, payments, trial balance, profit and payables
 
 **Restaurant**
+- A menu of 45 food and drink items, each with a picture, in five categories
 - Point of sale for dine-in, takeaway and delivery, with live stock checks
+- Products page where staff add stock when an item runs low
 - Kitchen screen, table status and delivery tracking
 - Screens update in real time when something changes
 
@@ -55,7 +57,8 @@ everyone who signs up after that joins as staff.
 | Command (in `server`) | What it does |
 |---|---|
 | `npm test` | Runs the API tests on throwaway databases |
-| `npm run seed` | Adds a starter set of accounts and products |
+| `npm run seed` | Adds a starter set of accounts and the menu |
+| `npm run add-menu` | Adds the 45 menu items (in `server/data/menu.js`) that are not there yet |
 | `npm run reset-password` | Sets a new password for a user who forgot theirs |
 
 To see the demo locally, set `DEMO_MODE=true` and a separate database whose name ends in
@@ -78,25 +81,53 @@ To see the demo locally, set `DEMO_MODE=true` and a separate database whose name
 Known limits: login tokens are kept in the browser's local storage and last one day, and
 ledger entries are not wrapped in database transactions, which need a MongoDB replica set.
 
-## Put the demo online
+## Put it online
 
-1. **Database (MongoDB Atlas).** Create a cluster and a database user with a long random
-   password. In the connection string use a database name ending in `demo`, such as
-   `accounting_demo`. Keep real business data in a different cluster.
-2. **API (Vercel).** Import this repository with root directory `server`. Set:
+The website and the API are two Vercel projects made from this one repository, and the data
+lives in MongoDB Atlas. Use a new Atlas database for the live site, never the one on your computer.
+
+1. **Database (MongoDB Atlas).**
+   - Create a free cluster in the region nearest your users (for Pakistan and India: Mumbai, `ap-south-1`).
+   - Under *Database Access*, add a database user with a long random password.
+   - Under *Network Access*, allow `0.0.0.0/0`: Vercel has no fixed address, so the password is the protection.
+   - Copy the connection string and put a database name before the `?`, for example
+     `mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/restaurant?retryWrites=true&w=majority`.
+     Without a name, the data goes to a database called `test`.
+2. **Fill the new database** from your computer, once. This adds the standard accounts (Cash, Bank,
+   Sales, Rent, Capital and others) and the 45 menu items, and changes nothing that is already there:
+
+   ```powershell
+   cd server
+   $env:MONGO_URI = "the Atlas connection string"
+   npm run seed
+   Remove-Item Env:MONGO_URI
+   ```
+
+3. **API (Vercel).** Import this repository with root directory `server`. Set:
 
    | Variable | Value |
    |---|---|
    | `MONGO_URI` | the Atlas connection string |
    | `JWT_SECRET` | a new random value, not the one from your computer |
-   | `CLIENT_URL` | the website's address from step 3 |
-   | `DEMO_MODE` | `true` |
+   | `CLIENT_URL` | the website's address from step 4 (for now, any placeholder) |
+   | `ALLOW_SIGNUP` | `false`: the first person to sign up becomes the owner, then signup closes and the owner adds staff on the Users page |
    | `TRUST_PROXY` | `1` |
+   | `DEMO_MODE` | `false` |
 
    `server/vercel.json` runs the API in Mumbai; change `regions` to the one nearest your database.
-3. **Website (Vercel).** Import the same repository again as a second project, with root
+4. **Website (Vercel).** Import the same repository again as a second project, with root
    directory `client`, and set `NEXT_PUBLIC_API_URL` to the API's address. Redeploy after changing it.
-4. Put the website's address in `CLIENT_URL` on the API and redeploy the API.
+5. Put the website's address in `CLIENT_URL` on the API and redeploy the API.
+6. Open the website and sign up straight away: the first account is the owner.
+
+Vercel functions cannot hold the live connections (WebSockets) that push changes to open pages.
+On Vercel the kitchen screen still checks for new orders every 10 seconds; other pages show
+changes when they are opened or refreshed. A host that keeps the server running, such as
+Render or Railway, keeps the live updates.
+
+**Public demo instead.** To show the app with fake data and a "Try the demo" button, use a
+separate Atlas database whose name ends in `demo` (such as `accounting_demo`), skip step 2, and set
+`DEMO_MODE` to `true`. Demo mode erases that database on a schedule, so never point it at real data.
 
 The API also runs on any Node.js host with `npm ci` and `npm start`. Login and request limits
 are counted per running copy of the server, and live updates reach the visitors connected to

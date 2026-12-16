@@ -61,30 +61,30 @@ function KitchenContent() {
             <svg className="w-8 h-8 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
             Kitchen Display System
         </h1>
-        <p className="text-slate-600 mt-1">Live feed of pending orders for preparation</p>
+        <p className="text-lilac-600 mt-1">Live feed of pending orders for preparation</p>
         </div>
-        <Link href="/restaurant/pos" className="px-4 py-2.5 bg-charcoal-800 hover:bg-charcoal-600 text-white text-sm font-bold rounded-xl transition">+ New Order</Link>
+        <Link href="/restaurant/pos" className="px-4 py-2.5 bg-plum-800 hover:bg-plum-600 text-white text-sm font-bold rounded-xl transition">+ New Order</Link>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {orders.map(order => (
-          <div key={order._id} ref={order._id === openedId ? openedRef : null} className={`glass-card border border-slate-200 rounded-2xl ${order._id === openedId ? "outline-4 outline-offset-2 outline-amber-500" : ""} flex flex-col bg-surface shadow-xl overflow-hidden`}>
-            <div className={`p-4 border-b border-slate-200 flex justify-between items-start ${order.status === 'Preparing' ? 'bg-amber-500/10' : 'bg-inset'}`}>
+          <div key={order._id} ref={order._id === openedId ? openedRef : null} className={`glass-card border border-lilac-200 rounded-2xl ${order._id === openedId ? "outline-4 outline-offset-2 outline-amber-500" : ""} flex flex-col bg-surface shadow-xl overflow-hidden`}>
+            <div className={`p-4 border-b border-lilac-200 flex justify-between items-start ${order.status === 'Preparing' ? 'bg-amber-500/10' : 'bg-inset'}`}>
                <div>
-                 <span className="inline-block px-2 py-1 rounded bg-slate-200 text-xs font-black tracking-widest text-slate-700 mb-2">{order.orderNo}</span>
+                 <span className="inline-block px-2 py-1 rounded bg-lilac-200 text-xs font-black tracking-widest text-lilac-700 mb-2">{order.orderNo}</span>
                  <p className="font-bold text-ink text-lg">
                     {order.orderType === "Dine-In" && order.tableId ? `Table ${order.tableId.tableNo}` : order.orderType}
                  </p>
                </div>
                <div className="text-right">
-                  <span className={`inline-flex px-2py-1 rounded text-xs font-bold px-2 py-1 ${order.status === 'Preparing' ? 'bg-amber-500/20 text-amber-600' : 'bg-slate-500/20 text-slate-700'}`}>{order.status}</span>
+                  <span className={`inline-flex px-2py-1 rounded text-xs font-bold px-2 py-1 ${order.status === 'Preparing' ? 'bg-amber-500/20 text-amber-600' : 'bg-lilac-500/20 text-lilac-700'}`}>{order.status}</span>
                </div>
             </div>
 
             <div className="p-5 flex-1 relative">
                <ul className="space-y-3">
                   {order.items.map((item, idx) => (
-                      <li key={idx} className="flex gap-3 text-ink py-2 border-b border-slate-200 last:border-0">
+                      <li key={idx} className="flex gap-3 text-ink py-2 border-b border-lilac-200 last:border-0">
                          <span className="font-black text-ink text-lg w-6">{item.quantity}x</span>
                          <div>
                             <p className="font-medium text-base">{item.product?.name || "Unknown Product"}</p>
@@ -95,7 +95,7 @@ function KitchenContent() {
                </ul>
             </div>
 
-            <div className="p-4 bg-inset mt-auto grid grid-cols-2 gap-3 border-t border-slate-200">
+            <div className="p-4 bg-inset mt-auto grid grid-cols-2 gap-3 border-t border-lilac-200">
                 {order.status === "Pending" && (
                     <button onClick={() => updateStatus(order, 'Preparing')} className="col-span-2 py-3 bg-amber-500 hover:bg-amber-400 text-amber-950 font-bold rounded-xl transition shadow-lg shadow-amber-500/20">
                         Start Preparing
@@ -107,7 +107,7 @@ function KitchenContent() {
                     </button>
                 )}
                 {order.status === "Ready" && (
-                    <button onClick={() => updateStatus(order, 'Completed')} className="col-span-2 py-3 bg-charcoal-800 hover:bg-charcoal-600 text-white font-bold rounded-xl transition shadow-lg shadow-charcoal-600/20">
+                    <button onClick={() => updateStatus(order, 'Completed')} className="col-span-2 py-3 bg-plum-800 hover:bg-plum-600 text-white font-bold rounded-xl transition shadow-lg shadow-plum-600/20">
                         Mark Completed (Picked Up)
                     </button>
                 )}
@@ -117,10 +117,10 @@ function KitchenContent() {
       </div>
 
       {orders.length === 0 && (
-         <div className="glass-card p-12 text-center rounded-2xl border border-slate-200 mt-12 max-w-lg mx-auto">
+         <div className="glass-card p-12 text-center rounded-2xl border border-lilac-200 mt-12 max-w-lg mx-auto">
              <span className="text-5xl mb-4 block">🍳</span>
              <h2 className="text-2xl font-bold text-ink mb-2">Kitchen is all caught up!</h2>
-             <p className="text-slate-600 font-medium">No pending orders to prepare right now.</p>
+             <p className="text-lilac-600 font-medium">No pending orders to prepare right now.</p>
          </div>
       )}
     </main>

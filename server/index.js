@@ -7,6 +7,7 @@ const http = require("http");
 const { Server } = require("socket.io");
 
 const connectDB = require("./config/db");
+const Account = require("./models/Account");
 const { configProblem, isDemoMode, trustedProxies } = require("./config/settings");
 const { refreshDemo, keepDemoFresh } = require("./demo/demoMode");
 
@@ -38,9 +39,16 @@ const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000,http://
   .filter(Boolean);
 const corsOptions = { origin: allowedOrigins };
 
+// Older databases have an index that allows only one account without a code, so the
+// system could not add its Cash Account and restaurant orders failed. Replace it with
+// the current one. A problem here is reported but does not stop the server.
+const updateAccountIndexes = () =>
+  Account.syncIndexes().catch((err) => console.error("Could not update the account indexes:", err.message));
+
 // Connects to the database and, in demo mode, makes sure the fake data is there
 const prepare = async () => {
   await connectDB();
+  await updateAccountIndexes();
   if (isDemoMode()) await refreshDemo(io);
 };
 let ready;

@@ -27,19 +27,11 @@ const createDefaultAccounts = async () => {
         }
     }
 
+    // The 45 food and drink items of the menu (data/menu.js)
     const Product = require("./models/Product")
-    const products = [
-        { name: "Product A", price: 100, quantity: 100 },
-        { name: "Product B", price: 200, quantity: 100 }
-    ]
-
-    for (const prod of products) {
-        const exists = await Product.findOne({ name: prod.name })
-        if (!exists) {
-            await Product.create(prod)
-            console.log(`Created product: ${prod.name}`)
-        }
-    }
+    const { addMenu } = require("./data/menu")
+    const { added, updated } = await addMenu(Product)
+    console.log(`Menu: ${added} products added, ${updated} given a picture`)
 
     console.log("Default accounts and products setup complete")
     process.exit()

@@ -24,9 +24,9 @@ const CATEGORY_NORMAL_BALANCE = {
 }
 
 const CATEGORY_COLOR = {
-  Asset: "text-ink bg-charcoal-600/10 border-charcoal-600/30",
+  Asset: "text-ink bg-plum-600/10 border-plum-600/30",
   Liability: "text-mauve-600 bg-mauve-500/10 border-mauve-500/30",
-  Equity: "text-ink bg-charcoal-600/10 border-charcoal-600/30",
+  Equity: "text-ink bg-plum-600/10 border-plum-600/30",
   Revenue: "text-sage-600 bg-sage-500/10 border-sage-500/30",
   Expense: "text-amber-600 bg-amber-500/10 border-amber-500/30"
 }
@@ -157,18 +157,18 @@ export default function AccountsPage() {
               <h1 className="text-2xl sm:text-4xl font-extrabold text-ink">
                 Chart of Accounts
               </h1>
-              <p className="text-slate-600 mt-1 text-sm">
+              <p className="text-lilac-600 mt-1 text-sm">
                 Professional double-entry accounting ledger — all accounts are manually configured.
               </p>
             </div>
             <div className="flex gap-4">
-              <div className="text-center px-5 py-3 bg-inset border border-slate-200 rounded-xl">
+              <div className="text-center px-5 py-3 bg-inset border border-lilac-200 rounded-xl">
                 <p className="text-2xl font-black text-ink">{totalAccounts}</p>
-                <p className="text-xs text-slate-600 uppercase font-bold tracking-wider">Total</p>
+                <p className="text-xs text-lilac-600 uppercase font-bold tracking-wider">Total</p>
               </div>
-              <div className="text-center px-5 py-3 bg-inset border border-slate-200 rounded-xl">
+              <div className="text-center px-5 py-3 bg-inset border border-lilac-200 rounded-xl">
                 <p className="text-2xl font-black text-sage-600">{activeAccounts}</p>
-                <p className="text-xs text-slate-600 uppercase font-bold tracking-wider">Active</p>
+                <p className="text-xs text-lilac-600 uppercase font-bold tracking-wider">Active</p>
               </div>
             </div>
           </header>
@@ -176,9 +176,9 @@ export default function AccountsPage() {
           <div className="grid lg:grid-cols-5 gap-8 items-start">
 
             {/* ── CREATE / EDIT FORM ── */}
-            <section className="lg:col-span-2 bg-inset border border-slate-200 rounded-2xl p-6 space-y-5">
-              <h2 className="text-lg font-bold border-b border-slate-200 pb-3 flex items-center gap-2">
-                <span className={`h-2 w-2 rounded-full ${isEditing ? "bg-amber-400 animate-pulse" : "bg-charcoal-600 animate-pulse"}`}></span>
+            <section className="lg:col-span-2 bg-inset border border-lilac-200 rounded-2xl p-6 space-y-5">
+              <h2 className="text-lg font-bold border-b border-lilac-200 pb-3 flex items-center gap-2">
+                <span className={`h-2 w-2 rounded-full ${isEditing ? "bg-amber-400 animate-pulse" : "bg-plum-600 animate-pulse"}`}></span>
                 {isEditing ? "Edit Account" : "Create New Account"}
               </h2>
 
@@ -186,7 +186,7 @@ export default function AccountsPage() {
 
                 {/* Account Name */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-lilac-600 uppercase tracking-wider mb-1">
                     Account Name <span className="text-mauve-600">*</span>
                   </label>
                   <input
@@ -195,34 +195,34 @@ export default function AccountsPage() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="e.g., Cash in Hand"
-                    className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-inset text-ink placeholder-slate-500 focus:outline-none focus:border-charcoal-600 transition"
+                    className="w-full px-3 py-2.5 rounded-lg border border-lilac-200 bg-inset text-ink placeholder-lilac-500 focus:outline-none focus:border-plum-600 transition"
                   />
                 </div>
 
                 {/* Account Code */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
-                    Account Code <span className="text-slate-500">(optional)</span>
+                  <label className="block text-xs font-bold text-lilac-600 uppercase tracking-wider mb-1">
+                    Account Code <span className="text-lilac-500">(optional)</span>
                   </label>
                   <input
                     type="text"
                     value={formData.code}
                     onChange={(e) => setFormData({ ...formData, code: e.target.value })}
                     placeholder="e.g., 1001"
-                    className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-inset text-ink placeholder-slate-500 focus:outline-none focus:border-charcoal-600 transition"
+                    className="w-full px-3 py-2.5 rounded-lg border border-lilac-200 bg-inset text-ink placeholder-lilac-500 focus:outline-none focus:border-plum-600 transition"
                   />
                 </div>
 
                 {/* Account Category */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-lilac-600 uppercase tracking-wider mb-1">
                     Account Category <span className="text-mauve-600">*</span>
                   </label>
                   <Select
                     required
                     value={formData.category}
                     onChange={(e) => handleCategoryChange(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-inset text-ink focus:outline-none focus:border-charcoal-600 transition"
+                    className="w-full px-3 py-2.5 rounded-lg border border-lilac-200 bg-inset text-ink focus:outline-none focus:border-plum-600 transition"
                   >
                     <option value="Asset">Asset</option>
                     <option value="Liability">Liability</option>
@@ -234,14 +234,14 @@ export default function AccountsPage() {
 
                 {/* Account Purpose */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-lilac-600 uppercase tracking-wider mb-1">
                     Account Purpose <span className="text-mauve-600">*</span>
                   </label>
                   <Select
                     required
                     value={formData.purpose}
                     onChange={(e) => setFormData({ ...formData, purpose: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-inset text-ink focus:outline-none focus:border-charcoal-600 transition"
+                    className="w-full px-3 py-2.5 rounded-lg border border-lilac-200 bg-inset text-ink focus:outline-none focus:border-plum-600 transition"
                   >
                     {purposeOptions.map(p => (
                       <option key={p} value={p}>
@@ -254,15 +254,15 @@ export default function AccountsPage() {
                       &quot;{formData.purpose}&quot; does not fit the {formData.category} category. Please choose another purpose.
                     </p>
                   ) : (
-                    <p className="text-xs text-slate-500 mt-1">
-                      Showing purposes for <span className="font-bold text-slate-600">{formData.category}</span> accounts
+                    <p className="text-xs text-lilac-500 mt-1">
+                      Showing purposes for <span className="font-bold text-lilac-600">{formData.category}</span> accounts
                     </p>
                   )}
                 </div>
 
                 {/* Normal Balance */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-lilac-600 uppercase tracking-wider mb-1">
                     Normal Balance <span className="text-mauve-600">*</span>
                   </label>
                   <div className="flex gap-3">
@@ -272,9 +272,9 @@ export default function AccountsPage() {
                         className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg border cursor-pointer transition font-bold text-sm
                           ${formData.normalBalance === nb
                             ? nb === "Debit"
-                              ? "border-charcoal-600 bg-charcoal-600/10 text-ink"
+                              ? "border-plum-600 bg-plum-600/10 text-ink"
                               : "border-mauve-500 bg-mauve-500/10 text-mauve-600"
-                            : "border-slate-200 bg-inset text-slate-600 hover:border-slate-300"
+                            : "border-lilac-200 bg-inset text-lilac-600 hover:border-lilac-300"
                           }`}
                       >
                         <input
@@ -289,32 +289,32 @@ export default function AccountsPage() {
                       </label>
                     ))}
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Suggested for {formData.category}: <span className="font-bold text-slate-600">{CATEGORY_NORMAL_BALANCE[formData.category]}</span>
+                  <p className="text-xs text-lilac-500 mt-1">
+                    Suggested for {formData.category}: <span className="font-bold text-lilac-600">{CATEGORY_NORMAL_BALANCE[formData.category]}</span>
                   </p>
                 </div>
 
                 {/* Description */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
-                    Description <span className="text-slate-500">(optional)</span>
+                  <label className="block text-xs font-bold text-lilac-600 uppercase tracking-wider mb-1">
+                    Description <span className="text-lilac-500">(optional)</span>
                   </label>
                   <input
                     type="text"
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     placeholder="Brief description of this account"
-                    className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-inset text-ink placeholder-slate-500 focus:outline-none focus:border-charcoal-600 transition"
+                    className="w-full px-3 py-2.5 rounded-lg border border-lilac-200 bg-inset text-ink placeholder-lilac-500 focus:outline-none focus:border-plum-600 transition"
                   />
                 </div>
 
                 {/* Status */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Status</label>
+                  <label className="block text-xs font-bold text-lilac-600 uppercase tracking-wider mb-1">Status</label>
                   <Select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-inset text-ink focus:outline-none focus:border-charcoal-600 transition"
+                    className="w-full px-3 py-2.5 rounded-lg border border-lilac-200 bg-inset text-ink focus:outline-none focus:border-plum-600 transition"
                   >
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
@@ -325,7 +325,7 @@ export default function AccountsPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex-1 py-2.5 bg-charcoal-800 hover:bg-charcoal-900 disabled:opacity-50 text-white font-bold rounded-lg transition"
+                    className="flex-1 py-2.5 bg-plum-800 hover:bg-plum-900 disabled:opacity-50 text-white font-bold rounded-lg transition"
                   >
                     {submitting ? "Saving..." : isEditing ? "Update Account" : "Create Account"}
                   </button>
@@ -333,7 +333,7 @@ export default function AccountsPage() {
                     <button
                       type="button"
                       onClick={resetForm}
-                      className="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-lg transition"
+                      className="px-4 py-2.5 bg-lilac-200 hover:bg-lilac-300 text-lilac-700 font-bold rounded-lg transition"
                     >
                       Cancel
                     </button>
@@ -347,12 +347,12 @@ export default function AccountsPage() {
             <section className="lg:col-span-3 space-y-6">
 
               {loading ? (
-                <div className="py-16 text-center text-slate-600 font-bold">Loading accounts...</div>
+                <div className="py-16 text-center text-lilac-600 font-bold">Loading accounts...</div>
               ) : accounts.length === 0 ? (
-                <div className="py-16 text-center border border-dashed border-slate-200 rounded-2xl bg-inset">
+                <div className="py-16 text-center border border-dashed border-lilac-200 rounded-2xl bg-inset">
                   <p className="text-5xl mb-4">📒</p>
-                  <p className="text-lg font-bold text-slate-700">No accounts found.</p>
-                  <p className="text-slate-600 mt-1 text-sm">Please create your first account using the form.</p>
+                  <p className="text-lg font-bold text-lilac-700">No accounts found.</p>
+                  <p className="text-lilac-600 mt-1 text-sm">Please create your first account using the form.</p>
                 </div>
               ) : (
                 ["Asset", "Liability", "Equity", "Revenue", "Expense"].map(cat => {
@@ -367,7 +367,7 @@ export default function AccountsPage() {
                         {catAccounts.map(account => (
                           <div
                             key={account._id}
-                            className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-slate-200 rounded-xl bg-inset hover:bg-inset transition"
+                            className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-lilac-200 rounded-xl bg-inset hover:bg-inset transition"
                           >
                             <div className="flex-1 min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
@@ -379,24 +379,24 @@ export default function AccountsPage() {
                                   <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded border shrink-0 text-mauve-600 bg-mauve-500/10 border-mauve-500/30`}>Inactive</span>
                                 )}
                               </div>
-                              <div className="flex flex-wrap gap-3 mt-1.5 text-xs text-slate-600">
+                              <div className="flex flex-wrap gap-3 mt-1.5 text-xs text-lilac-600">
                                 <span className={`px-1.5 py-0.5 rounded border text-[10px] font-bold uppercase ${CATEGORY_COLOR[account.category]}`}>{account.category}</span>
-                                <span>Purpose: <span className="text-slate-600">{account.purpose}</span></span>
+                                <span>Purpose: <span className="text-lilac-600">{account.purpose}</span></span>
                                 <span>Normal Balance:
                                   <span className={`ml-1 font-bold ${account.normalBalance === "Debit" ? "text-ink" : "text-mauve-600"}`}>{account.normalBalance}</span>
                                 </span>
                               </div>
                               {account.description && (
-                                <p className="text-xs text-slate-500 mt-1 italic truncate">{account.description}</p>
+                                <p className="text-xs text-lilac-500 mt-1 italic truncate">{account.description}</p>
                               )}
                             </div>
 
                             <div className="flex items-center gap-4 shrink-0">
                               <div className="text-right">
-                                <p className="text-[9px] text-slate-500 uppercase font-black tracking-wider">Balance</p>
+                                <p className="text-[9px] text-lilac-500 uppercase font-black tracking-wider">Balance</p>
                                 <p className="text-base font-black text-sage-600">Rs {(account.balance || 0).toLocaleString()}</p>
                               </div>
-                              <div className="flex flex-col gap-1 text-right border-l border-slate-200 pl-3">
+                              <div className="flex flex-col gap-1 text-right border-l border-lilac-200 pl-3">
                                 <button
                                   onClick={() => handleEdit(account)}
                                   className="text-xs font-bold text-ink hover:text-ink transition"

@@ -262,10 +262,10 @@ export default function TransactionsPage() {
     const isDebit = side === "debit";
     return (
       <div>
-        <label className="flex items-center justify-between gap-2 text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
+        <label className="flex items-center justify-between gap-2 text-xs font-bold text-lilac-600 uppercase tracking-wider mb-1">
           <span>{sideInfo.label}</span>
           {/* Same Debit/Credit look as the Normal Balance choice on the Accounts page */}
-          <span className={`shrink-0 px-2 py-0.5 rounded-md border text-[10px] ${isDebit ? "border-charcoal-600 bg-charcoal-600/10 text-ink" : "border-mauve-500 bg-mauve-500/10 text-mauve-600"}`}>{isDebit ? "Debit" : "Credit"}</span>
+          <span className={`shrink-0 px-2 py-0.5 rounded-md border text-[10px] ${isDebit ? "border-plum-600 bg-plum-600/10 text-ink" : "border-mauve-500 bg-mauve-500/10 text-mauve-600"}`}>{isDebit ? "Debit" : "Credit"}</span>
         </label>
         {options.length === 0 && !loading ? (
           <p className="text-xs text-amber-600 bg-amber-500/10 border border-amber-500/20 rounded-lg p-3">
@@ -273,7 +273,7 @@ export default function TransactionsPage() {
             <Link href="/accounts" className="underline font-bold">Accounts page</Link>.
           </p>
         ) : (
-          <Select className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-inset text-ink placeholder-slate-500 focus:outline-none focus:border-charcoal-600 transition" value={value} onChange={(e) => setValue(e.target.value)}>
+          <Select className="w-full px-3 py-2.5 rounded-lg border border-lilac-200 bg-inset text-ink placeholder-lilac-500 focus:outline-none focus:border-plum-600 transition" value={value} onChange={(e) => setValue(e.target.value)}>
             <option value="">-- Choose an account --</option>
             {options.map(acc => (
               <option key={acc._id} value={acc._id}>
@@ -308,11 +308,11 @@ export default function TransactionsPage() {
     return (
       <div className="space-y-1">
       <div className="flex items-center justify-between text-sm">
-        <span className="text-slate-700 font-semibold">
-          {acc.name} <span className="text-[10px] text-slate-600 uppercase">({side})</span>
+        <span className="text-lilac-700 font-semibold">
+          {acc.name} <span className="text-[10px] text-lilac-600 uppercase">({side})</span>
         </span>
         <span className="font-mono">
-          <span className="text-slate-600">{money(before)} → </span>
+          <span className="text-lilac-600">{money(before)} → </span>
           <span className={change >= 0 ? "text-sage-600 font-bold" : "text-mauve-600 font-bold"}>
             {money(after)} {change >= 0 ? "▲" : "▼"}
           </span>
@@ -334,7 +334,7 @@ export default function TransactionsPage() {
             <h1 className="text-2xl sm:text-4xl font-extrabold text-ink">
               Transactions
             </h1>
-            <p className="text-slate-600 mt-2">Write down money that comes in or goes out outside the POS, like rent, bills, owner money or bank deposits.</p>
+            <p className="text-lilac-600 mt-2">Write down money that comes in or goes out outside the POS, like rent, bills, owner money or bank deposits.</p>
           </header>
 
           <div className="grid lg:grid-cols-3 gap-8 items-start">
@@ -342,29 +342,29 @@ export default function TransactionsPage() {
             {/* Create Transaction Form */}
             <section className="glass-card p-6 space-y-6">
               <h2 className="text-xl font-semibold flex items-center gap-2">
-                <span className="h-2 w-2 bg-charcoal-600 rounded-full animate-pulse"></span>
+                <span className="h-2 w-2 bg-plum-600 rounded-full animate-pulse"></span>
                 Add a transaction
               </h2>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">What happened?</label>
-                  <Select className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-inset text-ink placeholder-slate-500 focus:outline-none focus:border-charcoal-600 transition" value={typeId} onChange={(e) => changeType(e.target.value)}>
+                  <label className="block text-xs font-bold text-lilac-600 uppercase tracking-wider mb-1">What happened?</label>
+                  <Select className="w-full px-3 py-2.5 rounded-lg border border-lilac-200 bg-inset text-ink placeholder-lilac-500 focus:outline-none focus:border-plum-600 transition" value={typeId} onChange={(e) => changeType(e.target.value)}>
                     {TRANSACTION_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
                   </Select>
-                  <p className="text-xs text-slate-600 mt-1">{type.help}</p>
+                  <p className="text-xs text-lilac-600 mt-1">{type.help}</p>
                 </div>
 
                 {renderAccountSelect("debit", debitOptions, debitAccountId, setDebitChoice)}
                 {renderAccountSelect("credit", creditOptions, creditAccountId, setCreditChoice)}
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Amount (Rs)</label>
+                  <label className="block text-xs font-bold text-lilac-600 uppercase tracking-wider mb-1">Amount (Rs)</label>
                   <input
                     type="number"
                     min="0"
                     step="any"
-                    className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-inset text-ink placeholder-slate-500 focus:outline-none focus:border-charcoal-600 transition text-lg font-bold"
+                    className="w-full px-3 py-2.5 rounded-lg border border-lilac-200 bg-inset text-ink placeholder-lilac-500 focus:outline-none focus:border-plum-600 transition text-lg font-bold"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="0.00"
@@ -372,30 +372,30 @@ export default function TransactionsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
-                    Note <span className="text-slate-500 normal-case font-semibold">(optional)</span>
+                  <label className="block text-xs font-bold text-lilac-600 uppercase tracking-wider mb-1">
+                    Note <span className="text-lilac-500 normal-case font-semibold">(optional)</span>
                   </label>
                   <input
-                    className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-inset text-ink placeholder-slate-500 focus:outline-none focus:border-charcoal-600 transition"
+                    className="w-full px-3 py-2.5 rounded-lg border border-lilac-200 bg-inset text-ink placeholder-lilac-500 focus:outline-none focus:border-plum-600 transition"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder={autoDescription || "For example: Rent for December"}
                   />
                   {autoDescription && !description && (
-                    <p className="text-xs text-slate-500 mt-1">If you leave this empty, it will say: &quot;{autoDescription}&quot;</p>
+                    <p className="text-xs text-lilac-500 mt-1">If you leave this empty, it will say: &quot;{autoDescription}&quot;</p>
                   )}
                 </div>
 
                 {/* Preview of the effect on balances */}
                 {debitAccount && creditAccount && amountValid && debitAccountId !== creditAccountId && (
-                  <div className="p-4 rounded-xl bg-inset border border-slate-200 space-y-2">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-600">After you save</p>
+                  <div className="p-4 rounded-xl bg-inset border border-lilac-200 space-y-2">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-lilac-600">After you save</p>
                     {renderPreviewRow(debitAccount, "debit")}
                     {renderPreviewRow(creditAccount, "credit")}
                   </div>
                 )}
 
-                <button type="submit" disabled={submitting} className="w-full btn-primary mt-4 bg-charcoal-800 hover:bg-charcoal-600 shadow-charcoal-600/20">
+                <button type="submit" disabled={submitting} className="w-full btn-primary mt-4 bg-plum-800 hover:bg-plum-600 shadow-plum-600/20">
                   {submitting ? "Saving..." : "Save"}
                 </button>
               </form>
@@ -410,31 +410,31 @@ export default function TransactionsPage() {
                   const increased = t.account ? balanceChange(t.account, t.type, 1) > 0 : t.type === "debit";
                   return (
                     <div key={t._id} className="glass-card p-5 group relative overflow-hidden flex justify-between items-center">
-                      <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-transparent via-slate-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                      <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-transparent via-lilac-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
 
                       <div>
-                        <p className="text-xs text-slate-600 mb-1">{new Date(t.date).toLocaleString()}</p>
+                        <p className="text-xs text-lilac-600 mb-1">{new Date(t.date).toLocaleString()}</p>
                         <h3 className="text-sm font-bold text-ink">{t.description || "Automatic entry"}</h3>
                         <div className="mt-2 flex items-center gap-2">
-                          <span className="text-xs text-slate-600">Account:</span>
-                          <span className="px-2 py-0.5 bg-inset rounded text-xs text-slate-700 border border-slate-200">{t.account?.name || "Unknown"}</span>
+                          <span className="text-xs text-lilac-600">Account:</span>
+                          <span className="px-2 py-0.5 bg-inset rounded text-xs text-lilac-700 border border-lilac-200">{t.account?.name || "Unknown"}</span>
                         </div>
                       </div>
 
                       <div className="text-right">
-                        <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded ${t.type === 'debit' ? 'bg-charcoal-600/20 text-ink' : 'bg-mauve-500/20 text-mauve-600'}`}>
+                        <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded ${t.type === 'debit' ? 'bg-plum-600/20 text-ink' : 'bg-mauve-500/20 text-mauve-600'}`}>
                           {t.type}
                         </span>
                         <p className={`text-xl font-black mt-2 ${increased ? 'text-sage-600' : 'text-mauve-600'}`}>
                           {increased ? '+' : '−'}{money(t.amount)}
                         </p>
-                        <p className="text-[10px] text-slate-600 mt-0.5">{increased ? "balance went up" : "balance went down"}</p>
+                        <p className="text-[10px] text-lilac-600 mt-0.5">{increased ? "balance went up" : "balance went down"}</p>
                       </div>
                     </div>
                   );
                 })}
                 {transactions.length === 0 && !loading && (
-                  <p className="text-slate-600 text-center py-12 glass-card">No transactions yet.</p>
+                  <p className="text-lilac-600 text-center py-12 glass-card">No transactions yet.</p>
                 )}
               </div>
             </section>

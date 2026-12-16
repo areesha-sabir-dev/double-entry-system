@@ -20,22 +20,22 @@ export default function OrdersPage() {
 
   const getTypeStyle = (type) => {
       switch(type) {
-          case 'Dine-In': return 'bg-charcoal-600/10 text-ink border-charcoal-600/20';
-          case 'Takeaway': return 'bg-charcoal-600/10 text-ink border-charcoal-600/20';
-          case 'Delivery': return 'bg-charcoal-600/10 text-ink border-charcoal-600/20';
-          default: return 'bg-slate-500/10 text-slate-600 border-slate-500/20';
+          case 'Dine-In': return 'bg-plum-600/10 text-ink border-plum-600/20';
+          case 'Takeaway': return 'bg-plum-600/10 text-ink border-plum-600/20';
+          case 'Delivery': return 'bg-plum-600/10 text-ink border-plum-600/20';
+          default: return 'bg-lilac-500/10 text-lilac-600 border-lilac-500/20';
       }
   }
 
   const getStatusStyle = (status) => {
     switch(status) {
-        case 'Pending': return 'bg-slate-500/20 text-slate-700';
+        case 'Pending': return 'bg-lilac-500/20 text-lilac-700';
         case 'Preparing': return 'bg-amber-500/20 text-amber-600';
         case 'Ready': return 'bg-sage-500/20 text-sage-600';
         case 'Served':
         case 'Delivered':
-        case 'Completed': return 'bg-charcoal-600/20 text-ink';
-        default: return 'bg-inset text-slate-600';
+        case 'Completed': return 'bg-plum-600/20 text-ink';
+        default: return 'bg-inset text-lilac-600';
     }
   }
 
@@ -48,13 +48,13 @@ export default function OrdersPage() {
       <div className="max-w-7xl mx-auto">
       <div className="mb-8">
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Order <span className="text-ink">Management</span></h1>
-        <p className="text-slate-600 mt-1">View and track all restaurant orders across channels</p>
+        <p className="text-lilac-600 mt-1">View and track all restaurant orders across channels</p>
       </div>
 
-      <div className="glass-card rounded-2xl border border-slate-200 overflow-hidden">
+      <div className="glass-card rounded-2xl border border-lilac-200 overflow-hidden">
          <div className="overflow-x-auto">
-             <table className="w-full text-left text-sm text-slate-700">
-                <thead className="text-xs uppercase bg-inset text-slate-600 border-b border-slate-200">
+             <table className="w-full text-left text-sm text-lilac-700">
+                <thead className="text-xs uppercase bg-inset text-lilac-600 border-b border-lilac-200">
                     <tr>
                         <th className="px-6 py-4 font-bold">Order No</th>
                         <th className="px-6 py-4 font-bold">Type/Details</th>
@@ -64,7 +64,7 @@ export default function OrdersPage() {
                         <th className="px-6 py-4 font-bold">Time</th>
                     </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200">
+                <tbody className="divide-y divide-lilac-200">
                     {orders.map(order => (
                         <tr key={order._id} className="hover:bg-inset transition-colors">
                             <td className="px-6 py-4 font-bold text-ink">{order.orderNo}</td>
@@ -72,13 +72,13 @@ export default function OrdersPage() {
                                 <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold border mb-1.5 ${getTypeStyle(order.orderType)}`}>
                                     {order.orderType}
                                 </span>
-                                <div className="text-xs text-slate-600">
+                                <div className="text-xs text-lilac-600">
                                     {order.tableId ? `Table ${order.tableId.tableNo} - ` : ''}
                                     {order.customerName || "Walk-in"}
                                 </div>
                             </td>
                             <td className="px-6 py-4 text-xs font-medium">
-                                <ul className="list-disc pl-4 space-y-0.5 text-slate-600">
+                                <ul className="list-disc pl-4 space-y-0.5 text-lilac-600">
                                     {order.items.slice(0,2).map((item, i) => <li key={i}>{item.quantity}x {item.product?.name}</li>)}
                                     {order.items.length > 2 && <li>+{order.items.length - 2} more</li>}
                                 </ul>
@@ -89,14 +89,14 @@ export default function OrdersPage() {
                                     {order.status}
                                 </span>
                             </td>
-                            <td className="px-6 py-4 text-xs text-slate-600 whitespace-nowrap">
+                            <td className="px-6 py-4 text-xs text-lilac-600 whitespace-nowrap">
                                 {new Date(order.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
                             </td>
                         </tr>
                     ))}
                     {orders.length === 0 && (
                         <tr>
-                            <td colSpan="6" className="px-6 py-8 text-center text-slate-600 font-medium">No orders found.</td>
+                            <td colSpan="6" className="px-6 py-8 text-center text-lilac-600 font-medium">No orders found.</td>
                         </tr>
                     )}
                 </tbody>

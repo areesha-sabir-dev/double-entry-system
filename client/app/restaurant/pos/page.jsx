@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Sidebar from "../../../components/Sidebar";
 import Select from "../../../components/Select";
 import Navbar from "../../../components/Navbar";
+import { productEmoji } from "../../../utils/products";
 
 function POSContent() {
   const router = useRouter();
@@ -133,17 +134,17 @@ function POSContent() {
                       <div className="w-full max-w-5xl">
                           <div className="text-center mb-12">
                                 <h1 className="text-2xl sm:text-3xl sm:text-5xl font-black text-ink mb-4">Choose <span className="text-ink">Order Channel</span></h1>
-                                <p className="text-slate-600 text-lg">Select how the customer wants to receive their meal</p>
+                                <p className="text-lilac-600 text-lg">Select how the customer wants to receive their meal</p>
                           </div>
                           
                           <div className="grid md:grid-cols-3 gap-8">
                               {/* Dine-In */}
-                              <div onClick={startDineIn} className="glass-card p-10 flex flex-col items-center text-center cursor-pointer hover:border-charcoal-600/50 hover:bg-inset group transition-all">
-                                  <div className="w-20 h-20 bg-charcoal-600/10 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-charcoal-600/20 transition">
+                              <div onClick={startDineIn} className="glass-card p-10 flex flex-col items-center text-center cursor-pointer hover:border-plum-600/50 hover:bg-inset group transition-all">
+                                  <div className="w-20 h-20 bg-plum-600/10 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-plum-600/20 transition">
                                       <svg className="w-10 h-10 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                                   </div>
                                   <h2 className="text-2xl font-bold text-ink mb-2">Dine-In</h2>
-                                  <p className="text-sm text-slate-600">Select a table and serve the customer in-house</p>
+                                  <p className="text-sm text-lilac-600">Select a table and serve the customer in-house</p>
                               </div>
                               
                               {/* Takeaway */}
@@ -152,16 +153,16 @@ function POSContent() {
                                       <svg className="w-10 h-10 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                                   </div>
                                   <h2 className="text-2xl font-bold text-ink mb-2">Takeaway</h2>
-                                  <p className="text-sm text-slate-600">Direct order for customer pick-up at counter</p>
+                                  <p className="text-sm text-lilac-600">Direct order for customer pick-up at counter</p>
                               </div>
                               
                               {/* Delivery */}
-                              <div onClick={startDelivery} className="glass-card p-10 flex flex-col items-center text-center cursor-pointer hover:border-charcoal-600/50 hover:bg-inset group transition-all">
-                                  <div className="w-20 h-20 bg-charcoal-600/10 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-charcoal-600/20 transition">
+                              <div onClick={startDelivery} className="glass-card p-10 flex flex-col items-center text-center cursor-pointer hover:border-plum-600/50 hover:bg-inset group transition-all">
+                                  <div className="w-20 h-20 bg-plum-600/10 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-plum-600/20 transition">
                                       <svg className="w-10 h-10 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                                   </div>
                                   <h2 className="text-2xl font-bold text-ink mb-2">Delivery</h2>
-                                  <p className="text-sm text-slate-600">Ship order to customer address via rider</p>
+                                  <p className="text-sm text-lilac-600">Ship order to customer address via rider</p>
                               </div>
                           </div>
                       </div>
@@ -181,24 +182,24 @@ function POSContent() {
                     <div className="w-full max-w-lg glass-card p-8 space-y-6">
                         <div className="flex justify-between items-center">
                              <h2 className="text-2xl font-bold">Delivery Details</h2>
-                             <button onClick={() => setWorkflowStep('choose')} className="text-slate-600 hover:text-ink">Cancel</button>
+                             <button onClick={() => setWorkflowStep('choose')} className="text-lilac-600 hover:text-ink">Cancel</button>
                         </div>
                         
                         <div className="space-y-4">
                             <div>
-                                <label className="block text-sm font-medium mb-1 text-slate-600 uppercase tracking-widest">Customer Name</label>
+                                <label className="block text-sm font-medium mb-1 text-lilac-600 uppercase tracking-widest">Customer Name</label>
                                 <input className="w-full input-glass" value={customerName} onChange={e=>setCustomerName(e.target.value)} placeholder="e.g. Alice Smith" />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1 text-slate-600 uppercase tracking-widest">Phone Number</label>
+                                <label className="block text-sm font-medium mb-1 text-lilac-600 uppercase tracking-widest">Phone Number</label>
                                 <input className="w-full input-glass" value={customerPhone} onChange={e=>setCustomerPhone(e.target.value)} placeholder="e.g. +1 234 567 890" />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1 text-slate-600 uppercase tracking-widest">Delivery Address</label>
+                                <label className="block text-sm font-medium mb-1 text-lilac-600 uppercase tracking-widest">Delivery Address</label>
                                 <textarea className="w-full input-glass h-24" value={customerAddress} onChange={e=>setCustomerAddress(e.target.value)} placeholder="Enter full address..."></textarea>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1 text-slate-600 uppercase tracking-widest">Select Rider</label>
+                                <label className="block text-sm font-medium mb-1 text-lilac-600 uppercase tracking-widest">Select Rider</label>
                                 <Select className="w-full input-glass" value={riderName} onChange={e=>setRiderName(e.target.value)}>
                                     <option value="">Choose Rider...</option>
                                     <option value="John (Express)">John (Express)</option>
@@ -211,7 +212,7 @@ function POSContent() {
                         <button 
                             disabled={!customerName || !customerAddress}
                             onClick={() => setWorkflowStep('order')}
-                            className="w-full py-4 bg-charcoal-800 hover:bg-charcoal-600 text-white font-bold rounded-xl shadow-lg shadow-charcoal-600/20 transition disabled:opacity-50"
+                            className="w-full py-4 bg-plum-800 hover:bg-plum-600 text-white font-bold rounded-xl shadow-lg shadow-plum-600/20 transition disabled:opacity-50"
                         >
                             Proceed to Items Selection
                         </button>
@@ -233,9 +234,9 @@ function POSContent() {
         <div className="mb-6 flex flex-wrap justify-between items-end gap-3">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Order <span className="text-ink">Cart</span></h1>
-            <p className="text-slate-600 text-sm">Channel: <span className="text-ink font-bold uppercase">{orderType}</span> {selectedTableName && `• Table ${selectedTableName}`}</p>
+            <p className="text-lilac-600 text-sm">Channel: <span className="text-ink font-bold uppercase">{orderType}</span> {selectedTableName && `• Table ${selectedTableName}`}</p>
           </div>
-          <button onClick={() => setWorkflowStep('choose')} className="text-xs font-bold text-slate-600 hover:text-ink pb-2 border-b border-transparent hover:border-slate-900 transition uppercase tracking-widest">Switch Channel</button>
+          <button onClick={() => setWorkflowStep('choose')} className="text-xs font-bold text-lilac-600 hover:text-ink pb-2 border-b border-transparent hover:border-lilac-900 transition uppercase tracking-widest">Switch Channel</button>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -243,14 +244,14 @@ function POSContent() {
             <div 
               key={product._id} 
               onClick={() => addToCart(product)}
-              className="glass-card p-4 rounded-2xl cursor-pointer hover:-translate-y-1 transition-all duration-300 border border-slate-200 hover:border-charcoal-600/30 hover:shadow-xl hover:shadow-charcoal-600/10 group bg-inset"
+              className="glass-card p-4 rounded-2xl cursor-pointer hover:-translate-y-1 transition-all duration-300 border border-lilac-200 hover:border-plum-600/30 hover:shadow-xl hover:shadow-plum-600/10 group bg-inset"
             >
-              <div className="w-12 h-12 bg-charcoal-600/10 rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                <svg className="w-6 h-6 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+              <div className="w-14 h-14 bg-plum-600/10 rounded-xl flex items-center justify-center mb-3 text-3xl group-hover:scale-110 transition-transform" aria-hidden="true">
+                {productEmoji(product)}
               </div>
               <h3 className="font-semibold text-ink group-hover:text-ink transition-colors">{product.name}</h3>
               <p className="text-ink font-bold mt-1">Rs {product.price}</p>
-              <p className={`text-[10px] font-bold mt-1 ${(product.quantity || 0) > 0 ? "text-slate-600" : "text-mauve-600"}`}>
+              <p className={`text-[10px] font-bold mt-1 ${(product.quantity || 0) > 0 ? "text-lilac-600" : "text-mauve-600"}`}>
                 {(product.quantity || 0) > 0 ? `${product.quantity} in stock` : "Out of stock"}
               </p>
             </div>
@@ -259,18 +260,18 @@ function POSContent() {
       </div>
 
       {/* Cart Area */}
-      <div className="w-full lg:w-96 shrink-0 bg-surface border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col shadow-2xl relative z-10">
-        <div className="p-6 border-b border-slate-200">
+      <div className="w-full lg:w-96 shrink-0 bg-surface border-t lg:border-t-0 lg:border-l border-lilac-200 flex flex-col shadow-2xl relative z-10">
+        <div className="p-6 border-b border-lilac-200">
           <h2 className="text-xl font-bold mb-4">Summary</h2>
           {orderType === "Delivery" && (
-              <div className="bg-charcoal-600/10 border border-charcoal-600/20 p-4 rounded-xl space-y-1 mb-4">
+              <div className="bg-plum-600/10 border border-plum-600/20 p-4 rounded-xl space-y-1 mb-4">
                   <p className="text-[10px] text-ink font-black uppercase tracking-widest">Delivery Info</p>
                   <p className="font-bold text-ink text-sm">{customerName}</p>
-                  <p className="text-slate-600 text-xs truncate">{customerAddress}</p>
+                  <p className="text-lilac-600 text-xs truncate">{customerAddress}</p>
               </div>
           )}
           {orderType === "Dine-In" && (
-              <div className="bg-charcoal-600/10 border border-charcoal-600/20 p-4 rounded-xl space-y-1 mb-4">
+              <div className="bg-plum-600/10 border border-plum-600/20 p-4 rounded-xl space-y-1 mb-4">
                   <p className="text-[10px] text-ink font-black uppercase tracking-widest">Table Location</p>
                   <p className="font-bold text-ink text-sm">Table #{selectedTableName}</p>
               </div>
@@ -280,7 +281,7 @@ function POSContent() {
               <input 
                 type="text"
                 placeholder="Order Notes (Optional)"
-                className="w-full bg-inset border border-slate-200 text-sm rounded-xl px-4 py-2 text-ink focus:ring-2 focus:ring-charcoal-600 focus:border-charcoal-600 outline-none transition-all"
+                className="w-full bg-inset border border-lilac-200 text-sm rounded-xl px-4 py-2 text-ink focus:ring-2 focus:ring-plum-600 focus:border-plum-600 outline-none transition-all"
                 value={customerName && orderType !== "Delivery" ? customerName : ""}
                 onChange={(e) => setCustomerName(e.target.value)}
               />
@@ -295,15 +296,15 @@ function POSContent() {
             </div>
           ) : (
             cart.map((item) => (
-              <div key={item.product} className="flex items-center justify-between p-3 bg-inset border border-slate-200 rounded-xl group hover:border-slate-200 transition">
+              <div key={item.product} className="flex items-center justify-between p-3 bg-inset border border-lilac-200 rounded-xl group hover:border-lilac-200 transition">
                 <div className="flex-1">
                   <p className="font-semibold text-sm line-clamp-1 text-ink">{item.name}</p>
                   <p className="text-ink text-xs font-bold mt-0.5">Rs {item.price}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => updateQuantity(item.product, -1)} className="w-6 h-6 flex items-center justify-center rounded-md bg-slate-200 text-ink hover:bg-slate-300 transition">-</button>
+                  <button onClick={() => updateQuantity(item.product, -1)} className="w-6 h-6 flex items-center justify-center rounded-md bg-lilac-200 text-ink hover:bg-lilac-300 transition">-</button>
                   <span className="text-sm font-medium w-4 text-center">{item.quantity}</span>
-                  <button onClick={() => updateQuantity(item.product, 1)} className="w-6 h-6 flex items-center justify-center rounded-md bg-charcoal-600 text-white hover:bg-charcoal-500 transition" >+</button>
+                  <button onClick={() => updateQuantity(item.product, 1)} className="w-6 h-6 flex items-center justify-center rounded-md bg-plum-600 text-white hover:bg-plum-500 transition" >+</button>
                   <button onClick={() => removeFromCart(item.product)} className="w-7 h-7 ml-2 flex items-center justify-center rounded-lg text-mauve-600 hover:bg-mauve-500/10 hover:text-mauve-700 transition">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                   </button>
@@ -313,15 +314,15 @@ function POSContent() {
           )}
         </div>
 
-        <div className="p-6 bg-inset border-t border-slate-200">
-          <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
-            <span className="text-slate-700 font-bold text-lg">Total Amount</span>
+        <div className="p-6 bg-inset border-t border-lilac-200">
+          <div className="flex items-center justify-between mb-6 pb-4 border-b border-lilac-200">
+            <span className="text-lilac-700 font-bold text-lg">Total Amount</span>
             <span className="text-ink text-2xl font-black">Rs {totalAmount.toFixed(2)}</span>
           </div>
           <button 
             disabled={cart.length === 0 || isProcessing}
             onClick={handleCheckout}
-            className="w-full py-4 px-4 bg-charcoal-800 hover:bg-charcoal-600 text-white rounded-xl font-bold tracking-wide shadow-lg shadow-charcoal-600/30 transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+            className="w-full py-4 px-4 bg-plum-800 hover:bg-plum-600 text-white rounded-xl font-bold tracking-wide shadow-lg shadow-plum-600/30 transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
           >
             {isProcessing ? 'Processing...' : 'Place Order & Send to Kitchen'}
           </button>

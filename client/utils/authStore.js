@@ -27,3 +27,7 @@ export const subscribe = (callback) => {
     window.removeEventListener("storage", callback)
   }
 }
+
+// Set by the signup page (in sessionStorage) so the login page can say the
+// new account is ready and fill in its email
+export const SIGNED_UP_KEY = "signed-up-email"

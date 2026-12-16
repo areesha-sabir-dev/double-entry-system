@@ -49,4 +49,8 @@ const accountSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
+// A filled-in code (like "1000") belongs to one account only. Many accounts have no
+// code (""), including the ones the system adds itself, so empty codes are not checked.
+accountSchema.index({ code: 1 }, { unique: true, partialFilterExpression: { code: { $gt: "" } } });
+
 module.exports = mongoose.model("Account", accountSchema);

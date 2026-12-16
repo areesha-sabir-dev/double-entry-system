@@ -29,20 +29,20 @@ export default function InvoicesPage() {
     switch(status) {
         case 'Paid': return 'badge-paid bg-sage-500/20 text-sage-600 border-sage-500/30';
         case 'Completed': return 'badge-paid bg-sage-500/20 text-sage-600 border-sage-500/30';
-        case 'Delivered': return 'bg-charcoal-600/20 text-ink border-charcoal-600/30 rounded px-2 hover:bg-charcoal-600/30 font-bold text-xs';
+        case 'Delivered': return 'bg-plum-600/20 text-ink border-plum-600/30 rounded px-2 hover:bg-plum-600/30 font-bold text-xs';
         case 'Preparing': return 'bg-amber-500/20 text-amber-600 border-amber-500/30 rounded px-2 font-bold text-xs';
         case 'Ready': return 'bg-sage-500/20 text-sage-600 border-sage-500/30 rounded px-2 font-bold text-xs';
         case 'Cancelled': return 'bg-mauve-500/20 text-mauve-600 border-mauve-500/30 rounded px-2 font-bold text-xs';
-        default: return 'badge-pending bg-slate-500/20 text-slate-700 border-slate-500/30';
+        default: return 'badge-pending bg-lilac-500/20 text-lilac-700 border-lilac-500/30';
     }
   };
 
   const getTypeStyle = (type) => {
       switch(type) {
-          case 'Dine-In': return 'text-ink bg-charcoal-600/10 border-charcoal-600/20';
-          case 'Takeaway': return 'text-ink bg-charcoal-600/10 border-charcoal-600/20';
-          case 'Delivery': return 'text-ink bg-charcoal-600/10 border-charcoal-600/20';
-          default: return 'text-slate-600 bg-slate-500/10 border-slate-500/20';
+          case 'Dine-In': return 'text-ink bg-plum-600/10 border-plum-600/20';
+          case 'Takeaway': return 'text-ink bg-plum-600/10 border-plum-600/20';
+          case 'Delivery': return 'text-ink bg-plum-600/10 border-plum-600/20';
+          default: return 'text-lilac-600 bg-lilac-500/10 border-lilac-500/20';
       }
   };
 
@@ -110,7 +110,7 @@ export default function InvoicesPage() {
       {
         data: [stats.paid, stats.pending],
         backgroundColor: ['#4F6A5B', '#B96B12'],
-        borderColor: ['#E2E8F0', '#E2E8F0'],
+        borderColor: ['#E9E1F4', '#E9E1F4'],
         borderWidth: 2,
       },
     ],
@@ -120,7 +120,7 @@ export default function InvoicesPage() {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
-      legend: { position: 'right', labels: { color: '#5C6369' } }
+      legend: { position: 'right', labels: { color: '#5A4779' } }
     },
     cutout: '70%'
   };
@@ -164,24 +164,24 @@ export default function InvoicesPage() {
             <h1 className="text-2xl sm:text-4xl font-extrabold text-ink">
               Invoices & Billing
             </h1>
-            <p className="text-slate-600 mt-2">Manage billing and track revenue collection.</p>
+            <p className="text-lilac-600 mt-2">Manage billing and track revenue collection.</p>
           </header>
 
           {/* Analytics Summary */}
           {invoices.length > 0 && (
              <div className="grid lg:grid-cols-3 gap-6">
                <div className="glass-card p-6 flex items-center justify-between group overflow-hidden relative">
-                  <div className="absolute -right-4 -top-4 w-24 h-24 bg-charcoal-600/10 rounded-full blur-2xl group-hover:bg-charcoal-600/20 transition-all"></div>
+                  <div className="absolute -right-4 -top-4 w-24 h-24 bg-plum-600/10 rounded-full blur-2xl group-hover:bg-plum-600/20 transition-all"></div>
                   <div>
-                    <p className="text-sm font-bold text-slate-600 mb-1">Total Invoiced</p>
+                    <p className="text-sm font-bold text-lilac-600 mb-1">Total Invoiced</p>
                     <h3 className="text-3xl font-black text-ink">Rs {stats.total.toLocaleString()}</h3>
-                    <p className="text-xs text-slate-600 mt-2">{stats.count} Total Invoices</p>
+                    <p className="text-xs text-lilac-600 mt-2">{stats.count} Total Invoices</p>
                   </div>
                </div>
                <div className="glass-card p-6 flex flex-col justify-center group overflow-hidden relative">
                   <div className="absolute -right-4 -top-4 w-24 h-24 bg-sage-500/10 rounded-full blur-2xl group-hover:bg-sage-500/20 transition-all"></div>
                   <div>
-                    <p className="text-sm font-bold text-slate-600 mb-1">Collected Revenue (Paid)</p>
+                    <p className="text-sm font-bold text-lilac-600 mb-1">Collected Revenue (Paid)</p>
                     <h3 className="text-3xl font-black text-sage-600">Rs {stats.paid.toLocaleString()}</h3>
                   </div>
                </div>
@@ -190,7 +190,7 @@ export default function InvoicesPage() {
                     <Doughnut data={chartData} options={chartOptions} />
                   </div>
                   <div>
-                     <p className="text-sm font-bold text-slate-600 mb-1">Uncollected (Pending)</p>
+                     <p className="text-sm font-bold text-lilac-600 mb-1">Uncollected (Pending)</p>
                      <h3 className="text-2xl font-black text-amber-600">Rs {stats.pending.toLocaleString()}</h3>
                   </div>
                </div>
@@ -223,33 +223,33 @@ export default function InvoicesPage() {
                             <span className={`text-[10px] uppercase font-bold px-1.5 py-0.5 rounded border ${getTypeStyle(inv.orderType || 'Standard')}`}>
                                 {inv.orderType || "Standard"}
                             </span>
-                            <span className="text-[10px] bg-inset text-slate-600 px-1.5 py-0.5 rounded border border-slate-200">
+                            <span className="text-[10px] bg-inset text-lilac-600 px-1.5 py-0.5 rounded border border-lilac-200">
                                Inv #{inv.invoice_number || inv._id.slice(-6).toUpperCase()}
                             </span>
                             {inv.orderNo && (
-                                <span className="text-[10px] bg-charcoal-600/10 text-ink px-1.5 py-0.5 rounded border border-charcoal-600/20 font-mono">
+                                <span className="text-[10px] bg-plum-600/10 text-ink px-1.5 py-0.5 rounded border border-plum-600/20 font-mono">
                                    Order: {inv.orderNo}
                                 </span>
                             )}
-                            <p className="text-xs text-slate-600 ml-2">• {new Date(inv.createdAt).toLocaleDateString()} {new Date(inv.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                            <p className="text-xs text-lilac-600 ml-2">• {new Date(inv.createdAt).toLocaleDateString()} {new Date(inv.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                         </div>
                       </div>
                       <div className="text-right">
                         <p className="text-2xl font-black text-ink">Rs {inv.totalAmount.toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
-                        <p className="text-[10px] text-slate-600 uppercase mt-1">Total Amount Payable</p>
+                        <p className="text-[10px] text-lilac-600 uppercase mt-1">Total Amount Payable</p>
                       </div>
                     </div>
                     
-                    <div className="mt-6 p-4 bg-inset rounded-xl border border-slate-200">
-                       <p className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-3">Ordered Products</p>
+                    <div className="mt-6 p-4 bg-inset rounded-xl border border-lilac-200">
+                       <p className="text-xs font-bold text-lilac-600 uppercase tracking-widest mb-3">Ordered Products</p>
                        <div className="space-y-2">
                          {inv.products.map((p, idx) => (
                            <div key={idx} className="flex justify-between items-center text-sm">
                              <div className="flex items-center gap-3">
-                                <span className="w-6 h-6 flex items-center justify-center bg-charcoal-600/10 text-ink rounded text-[10px] font-bold">x{p.quantity}</span>
-                                <span className="text-slate-700 font-medium">{p.product?.name || "Premium Product Item"}</span>
+                                <span className="w-6 h-6 flex items-center justify-center bg-plum-600/10 text-ink rounded text-[10px] font-bold">x{p.quantity}</span>
+                                <span className="text-lilac-700 font-medium">{p.product?.name || "Premium Product Item"}</span>
                              </div>
-                             <span className="text-slate-600 font-mono text-xs">Rs {(p.price * p.quantity).toLocaleString()}</span>
+                             <span className="text-lilac-600 font-mono text-xs">Rs {(p.price * p.quantity).toLocaleString()}</span>
                            </div>
                          ))}
                        </div>
@@ -257,7 +257,7 @@ export default function InvoicesPage() {
                   </div>
                 ))}
                 {invoices.length === 0 && (
-                   <p className="text-center text-slate-600 py-20 glass-card">No invoices found. Place an order in the POS terminal to generate one.</p>
+                   <p className="text-center text-lilac-600 py-20 glass-card">No invoices found. Place an order in the POS terminal to generate one.</p>
                 )}
               </div>
             </section>
