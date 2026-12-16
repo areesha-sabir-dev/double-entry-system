@@ -8,7 +8,8 @@
     "test": "node --test tests/api.test.js",
     "seed": "node setup.js",
     "add-menu": "node scripts/add-menu.js",
-    "reset-password": "node scripts/reset-password.js"
+    "reset-password": "node scripts/reset-password.js",
+    "go-live": "node scripts/go-live.js"
   },
   "keywords": [],
   "author": "",

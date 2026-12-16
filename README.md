@@ -129,6 +129,25 @@ Render or Railway, keeps the live updates.
 separate Atlas database whose name ends in `demo` (such as `accounting_demo`), skip step 2, and set
 `DEMO_MODE` to `true`. Demo mode erases that database on a schedule, so never point it at real data.
 
+**From the demo to real use.** To keep a live demo's products but drop its made-up data:
+
+1. On Vercel, in the API project, set `DEMO_MODE` to `false` and `ALLOW_SIGNUP` to `false`,
+   then redeploy the API. The "Try the demo" button goes away.
+2. From your computer, run the cleanup against the live database:
+
+   ```powershell
+   cd server
+   $env:MONGO_URI = "the live MONGO_URI from Vercel"
+   npm run go-live
+   Remove-Item Env:MONGO_URI
+   ```
+
+   It deletes the demo's users, accounts, transactions, invoices, orders, tables and reports,
+   keeps every product with its stock, gives the menu items their pictures, and adds the
+   standard accounts. It refuses to run on a database that has real users, and asks you to
+   type the database's name first.
+3. Open the website and sign up straight away: the first account becomes the owner.
+
 The API also runs on any Node.js host with `npm ci` and `npm start`. Login and request limits
 are counted per running copy of the server, and live updates reach the visitors connected to
 the same copy.
