@@ -133,19 +133,22 @@ separate Atlas database whose name ends in `demo` (such as `accounting_demo`), s
 
 1. On Vercel, in the API project, set `DEMO_MODE` to `false` and `ALLOW_SIGNUP` to `false`,
    then redeploy the API. The "Try the demo" button goes away.
-2. From your computer, run the cleanup against the live database:
+2. Clear the demo's made-up data, in one of two ways:
+   - **On Vercel** (no need to copy the database address): add `CLEAR_DEMO_DATA` = `true` and
+     redeploy the API. On startup it clears the demo data once; afterwards it does nothing.
+     Remove the variable once you have signed up.
+   - **From your computer**:
 
-   ```powershell
-   cd server
-   $env:MONGO_URI = "the live MONGO_URI from Vercel"
-   npm run go-live
-   Remove-Item Env:MONGO_URI
-   ```
+     ```powershell
+     cd server
+     $env:MONGO_URI = "the live MONGO_URI from Vercel"
+     npm run go-live
+     Remove-Item Env:MONGO_URI
+     ```
 
-   It deletes the demo's users, accounts, transactions, invoices, orders, tables and reports,
-   keeps every product with its stock, gives the menu items their pictures, and adds the
-   standard accounts. It refuses to run on a database that has real users, and asks you to
-   type the database's name first.
+   Both delete the demo's users, accounts, transactions, invoices, orders, tables and reports,
+   keep every product with its stock, give the menu items their pictures, and add the
+   standard accounts. Neither touches a database that has real users.
 3. Open the website and sign up straight away: the first account becomes the owner.
 
 The API also runs on any Node.js host with `npm ci` and `npm start`. Login and request limits

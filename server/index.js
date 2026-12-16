@@ -8,8 +8,9 @@ const { Server } = require("socket.io");
 
 const connectDB = require("./config/db");
 const Account = require("./models/Account");
-const { configProblem, isDemoMode, trustedProxies } = require("./config/settings");
+const { configProblem, isDemoMode, shouldClearDemoData, trustedProxies } = require("./config/settings");
 const { refreshDemo, keepDemoFresh } = require("./demo/demoMode");
+const { clearDemoData } = require("./demo/clearDemo");
 
 // Routes
 const authRoutes = require("./routes/authRoutes");
@@ -45,10 +46,29 @@ const corsOptions = { origin: allowedOrigins };
 const updateAccountIndexes = () =>
   Account.syncIndexes().catch((err) => console.error("Could not update the account indexes:", err.message));
 
+// With CLEAR_DEMO_DATA=true, a database that ran the demo loses its made-up data and keeps
+// its products. It does nothing once the demo data is gone or a real user exists, and a
+// problem here is reported but does not stop the server.
+const clearOldDemoData = async () => {
+  try {
+    const result = await clearDemoData();
+    if (result.status === "cleared") {
+      console.log(`Demo data cleared: ${result.products} products kept, ${result.accounts.length} standard accounts added. You can remove CLEAR_DEMO_DATA now.`);
+    } else if (result.status === "no-demo") {
+      console.log("CLEAR_DEMO_DATA is set, but there is no demo data. You can remove CLEAR_DEMO_DATA now.");
+    } else {
+      console.log("CLEAR_DEMO_DATA is set, but the database has real users, so nothing was deleted.");
+    }
+  } catch (err) {
+    console.error("Could not clear the demo data:", err.message);
+  }
+};
+
 // Connects to the database and, in demo mode, makes sure the fake data is there
 const prepare = async () => {
   await connectDB();
   await updateAccountIndexes();
+  if (shouldClearDemoData()) await clearOldDemoData();
   if (isDemoMode()) await refreshDemo(io);
 };
 let ready;

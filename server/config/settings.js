@@ -7,6 +7,9 @@ exports.isDemoMode = () => isOn(process.env.DEMO_MODE)
 // Whether anyone may sign up after the owner account exists
 exports.isOpenSignupAllowed = () => isOn(process.env.ALLOW_SIGNUP) && !exports.isDemoMode()
 
+// Once, after a demo goes live: delete the demo's made-up data on startup (demo/clearDemo.js)
+exports.shouldClearDemoData = () => isOn(process.env.CLEAR_DEMO_DATA) && !exports.isDemoMode()
+
 exports.demoResetHours = () => {
   const hours = Number(process.env.DEMO_RESET_HOURS)
   return Number.isFinite(hours) && hours > 0 && hours <= 24 * 20 ? hours : 6
