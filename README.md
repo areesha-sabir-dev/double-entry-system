@@ -7,8 +7,6 @@ themselves to a double-entry ledger, so the books always balance.
 **[Live demo](https://your-site.vercel.app)** (choose "Try the demo", no account needed)
 -->
 
-![Dashboard](docs/screenshots/dashboard.png)
-
 ## Features
 
 **Accounting**
@@ -23,15 +21,8 @@ themselves to a double-entry ledger, so the books always balance.
 
 **Users**
 - An owner who manages staff accounts, and staff who run the business
-- Profile page for changing name, email and password
 
-| Point of sale | Financial ledger |
-|---|---|
-| ![Point of sale](docs/screenshots/pos.png) | ![Reports](docs/screenshots/reports.png) |
-| **Kitchen** | **Tables** |
-| ![Kitchen](docs/screenshots/kitchen.png) | ![Tables](docs/screenshots/tables.png) |
-
-It also works on phones: [mobile screenshot](docs/screenshots/mobile.png).
+It also works on phones.
 
 ## Built with
 

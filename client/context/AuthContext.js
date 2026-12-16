@@ -81,9 +81,6 @@ export const AuthProvider = ({ children }) => {
   // Public demo: log in to the shared demo account, no password needed
   const demoLogin = () => authenticate("/auth/demo", {}, "Could not start the demo")
 
-  // Save the user and new token returned after a profile change
-  const updateUser = (freshUser, freshToken) => saveAuth(freshToken || getToken(), freshUser)
-
   // LOGOUT
   const logout = () => {
     clearAuth()
@@ -93,7 +90,7 @@ export const AuthProvider = ({ children }) => {
   const canRender = isPublic ? status !== "authenticated" : status === "authenticated"
 
   return (
-    <AuthContext.Provider value={{ user, login, signup, demoLogin, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, login, signup, demoLogin, logout }}>
       {canRender ? children : null}
     </AuthContext.Provider>
   )
