@@ -11,6 +11,7 @@ const Account = require("./models/Account");
 const { configProblem, isDemoMode, shouldClearDemoData, trustedProxies } = require("./config/settings");
 const { refreshDemo, keepDemoFresh } = require("./demo/demoMode");
 const { clearDemoData } = require("./demo/clearDemo");
+const { fillNewDatabase } = require("./data/newDatabase");
 
 // Routes
 const authRoutes = require("./routes/authRoutes");
@@ -64,12 +65,23 @@ const clearOldDemoData = async () => {
   }
 };
 
+// A brand-new database gets the menu and the standard accounts (data/newDatabase.js)
+const fillIfNew = async () => {
+  try {
+    const filled = await fillNewDatabase();
+    if (filled) console.log(`New database: added ${filled.products} menu items and ${filled.accounts} standard accounts`);
+  } catch (err) {
+    console.error("Could not fill the new database:", err.message);
+  }
+};
+
 // Connects to the database and, in demo mode, makes sure the fake data is there
 const prepare = async () => {
   await connectDB();
   await updateAccountIndexes();
   if (shouldClearDemoData()) await clearOldDemoData();
   if (isDemoMode()) await refreshDemo(io);
+  else await fillIfNew();
 };
 let ready;
 const waitUntilReady = async (req, res, next) => {

@@ -88,6 +88,7 @@ const addProduct = (name, quantity, price = 10) => db(NORMAL_DB, async (c) => {
   return { _id: String(insertedId), name }
 })
 const { MENU } = require("../data/menu")
+const { STANDARD_ACCOUNTS } = require("../data/accounts")
 
 before(dropTestDatabases)
 after(async () => {
@@ -141,6 +142,17 @@ describe("normal mode", () => {
     }
   })
 
+  it("fills a brand-new database with the menu and the standard accounts", async () => {
+    const counts = await db(NORMAL_DB, async (c) => ({
+      products: await c.collection("products").countDocuments(),
+      pictures: await c.collection("products").countDocuments({ emoji: { $ne: "" } }),
+      accounts: (await c.collection("accounts").find().toArray()).map((a) => a.name).sort(),
+    }))
+    assert.equal(counts.products, MENU.length)
+    assert.equal(counts.pictures, MENU.length)
+    assert.deepEqual(counts.accounts, STANDARD_ACCOUNTS.map((a) => a.name).sort())
+  })
+
   it("makes the first account the owner, then closes signup", async () => {
     const res = await call("POST", "/auth/signup", { body: person("owner") })
     owner = res.json.user
@@ -189,7 +201,7 @@ describe("normal mode", () => {
   it("keeps debits and credits equal", async () => {
     const cash = (await call("GET", "/accounts", { token })).json.find((a) => a.name === "Cash")
     const { json } = await call("POST", "/accounts", {
-      token, body: { name: "Capital", category: "Equity", purpose: "Other", normalBalance: "Credit" }
+      token, body: { name: "Owner Investment", category: "Equity", purpose: "Other", normalBalance: "Credit" }
     })
     const post = (credit) => call("POST", "/transactions", {
       token,

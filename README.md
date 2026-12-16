@@ -93,16 +93,10 @@ lives in MongoDB Atlas. Use a new Atlas database for the live site, never the on
    - Copy the connection string and put a database name before the `?`, for example
      `mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/restaurant?retryWrites=true&w=majority`.
      Without a name, the data goes to a database called `test`.
-2. **Fill the new database** from your computer, once. This adds the standard accounts (Cash, Bank,
-   Sales, Rent, Capital and others) and the 45 menu items, and changes nothing that is already there:
-
-   ```powershell
-   cd server
-   $env:MONGO_URI = "the Atlas connection string"
-   npm run seed
-   Remove-Item Env:MONGO_URI
-   ```
-
+2. **Nothing to fill by hand.** On its first start the API sees the empty database and adds the
+   standard accounts (Cash, Bank, Sales, Rent, Capital and others) and the 45 menu items.
+   A database that already has users, products or accounts is left alone.
+   (`npm run seed` does the same from your computer.)
 3. **API (Vercel).** Import this repository with root directory `server`. Set:
 
    | Variable | Value |
