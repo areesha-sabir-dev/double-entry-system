@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react"
 import Sidebar from "@/components/Sidebar"
+import Navbar from "@/components/Navbar"
 import Select from "@/components/Select";
 import API from "@/services/api"
 
@@ -146,7 +147,8 @@ export default function AccountsPage() {
   return (
     <div className="flex bg-page min-h-screen text-ink">
       <Sidebar />
-      <div className="flex-1 min-w-0 flex flex-col overflow-auto">
+      <div className="flex-1 min-w-0 flex flex-col">
+        <Navbar />
         <main className="p-4 sm:p-6 lg:p-8 space-y-10 max-w-7xl mx-auto w-full">
 
           {/* Header */}
