@@ -1,16 +1,34 @@
 "use client";
 
-import { useContext } from "react";
+import { useContext, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AuthContext } from "../context/AuthContext";
 import { useSidebar } from "../context/SidebarContext";
+
+const MENU_SCROLL_KEY = "sidebar-scroll";
 
 export default function Sidebar() {
   const pathname = usePathname();
   const { logout, user } = useContext(AuthContext);
   const { open, setOpen } = useSidebar();
   const close = () => setOpen(false);
+
+  // Every page renders its own Sidebar, so the menu would jump back to the top on each
+  // click. Keep its scroll position for this tab, and make sure the open page's link shows.
+  const navRef = useRef(null);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    nav.scrollTop = Number(sessionStorage.getItem(MENU_SCROLL_KEY)) || 0;
+    const active = nav.querySelector('[aria-current="page"]');
+    if (active) {
+      const top = active.offsetTop; // the nav is `relative`, so this is measured from its top
+      if (top < nav.scrollTop) nav.scrollTop = top;
+      else if (top + active.offsetHeight > nav.scrollTop + nav.clientHeight) nav.scrollTop = top + active.offsetHeight - nav.clientHeight;
+    }
+  }, [pathname]);
+  const saveScroll = (e) => sessionStorage.setItem(MENU_SCROLL_KEY, String(e.currentTarget.scrollTop));
 
 const menuItems = [
   { name: "Dashboard", path: "/dashboard", icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h3" },
@@ -50,7 +68,7 @@ const menuItems = [
       </div>
 
       {/* min-h-0 lets the menu shrink below its content height so it can scroll */}
-      <nav className="flex-1 min-h-0 overflow-y-auto px-4 space-y-2 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.18)_transparent]">
+      <nav ref={navRef} onScroll={saveScroll} className="flex-1 min-h-0 overflow-y-auto relative px-4 space-y-2 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.18)_transparent]">
         {menuItems.map((item) => {
           const isActive = pathname === item.path;
           return (
@@ -58,6 +76,7 @@ const menuItems = [
               key={item.path} 
               href={item.path}
               onClick={close}
+              aria-current={isActive ? "page" : undefined}
               className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${
                 isActive 
                   ? "bg-sidebar-active text-white shadow-sm" 
