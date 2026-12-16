@@ -5,6 +5,7 @@ import Link from "next/link"
 import toast from "react-hot-toast"
 import { AuthContext } from "../../context/AuthContext"
 import API from "../../services/api"
+import PasswordInput from "../../components/PasswordInput"
 
 export default function Login() {
 
@@ -58,8 +59,7 @@ export default function Login() {
           onChange={(e) => setEmail(e.target.value)}
         />
 
-        <input
-          type="password"
+        <PasswordInput
           name="password"
           autoComplete="current-password"
           placeholder="Password"

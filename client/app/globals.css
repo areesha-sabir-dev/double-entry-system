@@ -184,3 +184,9 @@ select option:checked {
   background: #2F3437;
   color: #FFFFFF;
 }
+
+/* Edge adds its own eye button to password fields; the app has one already */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}

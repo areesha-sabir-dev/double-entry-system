@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
 import { AuthContext } from "../../context/AuthContext"
 import API from "../../services/api"
+import PasswordInput from "../../components/PasswordInput"
 
 export default function Signup() {
 
@@ -79,8 +80,7 @@ export default function Signup() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <input
-          type="password"
+        <PasswordInput
           name="password"
           autoComplete="new-password"
           placeholder="Password (6–72 characters)"
