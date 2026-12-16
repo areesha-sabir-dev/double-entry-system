@@ -4,7 +4,9 @@ const Product = require("../models/Product")
 const Transaction = require("../models/Transaction")
 const Report = require("../models/Report")
 const { sendError } = require("../utils/errors")
-const { applyDebit, applyCredit, findOrCreateAccount, SYSTEM_ACCOUNTS } = require("../utils/ledger")
+const { postDebit, postCredit, findOrCreateAccount, SYSTEM_ACCOUNTS } = require("../utils/ledger")
+const { takeStock, restock } = require("../utils/stock")
+const { newNumber } = require("../utils/numbers")
 
 exports.createInvoice = async (req, res) => {
     try {
@@ -52,28 +54,30 @@ exports.createInvoice = async (req, res) => {
         // Accounts Receivable (debit) and Sales (credit)
         const receivable = await findOrCreateAccount(SYSTEM_ACCOUNTS.receivable)
         const sales = await findOrCreateAccount(SYSTEM_ACCOUNTS.sales)
+        total = Math.round(total * 100) / 100
 
-        // Stock update
-        for (const { product, quantity } of lines) {
-            product.quantity -= quantity
-            await product.save()
+        // Take the stock; the check above is only for a friendly message, this one is safe
+        // when two invoices sell the last item at the same time
+        const stockLines = lines.map(({ product, quantity }) => ({ productId: product._id, quantity }))
+        const short = await takeStock(stockLines)
+        if (short) {
+            const { product } = lines[stockLines.indexOf(short)]
+            return res.status(400).json({ message: `Not enough stock for ${product.name}` })
         }
 
-        // Create invoice
-        const invoice = await Invoice.create({
-            invoice_number: `INV-${Date.now()}`,
-            customerName,
-            products: invoiceProducts,
-            totalAmount: total,
-            status: "Pending",
-            paymentStatus: "Unpaid"
-        })
-
-        // Double entry check: debit must equal credit
-        const totalDebit = total;
-        const totalCredit = total;
-        if (totalDebit !== totalCredit) {
-            return res.status(400).json({ message: "Transaction must be balanced (Debit = Credit)" });
+        let invoice
+        try {
+            invoice = await Invoice.create({
+                invoice_number: newNumber("INV"),
+                customerName,
+                products: invoiceProducts,
+                totalAmount: total,
+                status: "Pending",
+                paymentStatus: "Unpaid"
+            })
+        } catch (err) {
+            await restock(stockLines).catch(() => {})
+            throw err
         }
 
         // Save transaction in Report collection
@@ -96,8 +100,7 @@ exports.createInvoice = async (req, res) => {
             invoice: invoice._id,
             status: "Pending"
         })
-        applyDebit(receivable, total)
-        await receivable.save()
+        await postDebit(receivable, total)
 
         // Credit Sales
         await Transaction.create({
@@ -108,8 +111,7 @@ exports.createInvoice = async (req, res) => {
             invoice: invoice._id,
             status: "Pending"
         })
-        applyCredit(sales, total)
-        await sales.save()
+        await postCredit(sales, total)
 
         // Real-time emit
         if (req.io) {

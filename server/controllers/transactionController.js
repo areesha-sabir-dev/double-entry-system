@@ -2,7 +2,7 @@ const mongoose = require("mongoose")
 const Transaction = require("../models/Transaction")
 const Account = require("../models/Account")
 const Report = require("../models/Report")
-const { applyDebit, applyCredit } = require("../utils/ledger")
+const { postDebit, postCredit } = require("../utils/ledger")
 const { sendError } = require("../utils/errors")
 
 exports.getAllTransactions = async (req, res) => {
@@ -90,8 +90,7 @@ exports.createManualTransaction = async (req, res) => {
 
         for (const { acc, debit, credit } of lines) {
             if (debit > 0) {
-                applyDebit(acc, debit);
-                await acc.save();
+                await postDebit(acc, debit);
 
                 const t = await Transaction.create({
                     account: acc._id,
@@ -103,8 +102,7 @@ exports.createManualTransaction = async (req, res) => {
             }
 
             if (credit > 0) {
-                applyCredit(acc, credit);
-                await acc.save();
+                await postCredit(acc, credit);
 
                 const t = await Transaction.create({
                     account: acc._id,

@@ -3,9 +3,12 @@ const RestaurantOrder = require("../models/RestaurantOrder");
 const Invoice = require("../models/Invoice");
 const Transaction = require("../models/Transaction");
 const Report = require("../models/Report");
+const Account = require("../models/Account");
 const mongoose = require("mongoose");
 const Product = require("../models/Product");
-const { applyDebit, applyCredit, findOrCreateAccount, SYSTEM_ACCOUNTS, isInvoicePaid } = require("../utils/ledger");
+const { postDebit, postCredit, findOrCreateAccount, SYSTEM_ACCOUNTS, PAID_INVOICE, UNPAID_INVOICE } = require("../utils/ledger");
+const { takeStock, restock } = require("../utils/stock");
+const { newNumber } = require("../utils/numbers");
 const { sendError } = require("../utils/errors");
 
 const ORDER_TYPES = RestaurantOrder.schema.path("orderType").enumValues;
@@ -68,13 +71,6 @@ exports.getOrders = async (req, res) => {
     }
 };
 
-// Puts stock back, e.g. when an order fails half-way or is cancelled
-const restock = async (lines) => {
-    for (const { productId, quantity } of lines) {
-        await Product.updateOne({ _id: productId }, { $inc: { quantity } });
-    }
-};
-
 exports.createOrder = async (req, res) => {
     const taken = []; // stock already removed, returned if anything fails
     try {
@@ -128,19 +124,14 @@ exports.createOrder = async (req, res) => {
         const cashAccount = isImmediatePayment ? await findOrCreateAccount(SYSTEM_ACCOUNTS.restaurantCash) : null;
 
         // Take the stock; the condition stops two orders from selling the same last item
-        for (const item of orderItems) {
-            const result = await Product.updateOne(
-                { _id: item.product, quantity: { $gte: item.quantity } },
-                { $inc: { quantity: -item.quantity } }
-            );
-            if (result.modifiedCount !== 1) {
-                await restock(taken.splice(0));
-                return res.status(400).json({ message: `Not enough "${item.name}" in stock` });
-            }
-            taken.push({ productId: item.product, quantity: item.quantity });
+        const stockLines = orderItems.map(item => ({ productId: item.product, quantity: item.quantity }));
+        const short = await takeStock(stockLines);
+        if (short) {
+            return res.status(400).json({ message: `Not enough "${orderItems[stockLines.indexOf(short)].name}" in stock` });
         }
+        taken.push(...stockLines);
 
-        const orderNo = `ORD-${Date.now()}`;
+        const orderNo = newNumber("ORD");
 
         const newOrder = await RestaurantOrder.create({
             orderNo,
@@ -186,12 +177,10 @@ exports.createOrder = async (req, res) => {
         if (isImmediatePayment) {
             // Debit: Cash Account | Credit: Restaurant Sales
             await Transaction.create({ account: cashAccount._id, type: "debit", amount, description: `Order Paid: ${orderNo}`, invoice: invoice._id, status: "Paid", customerName });
-            applyDebit(cashAccount, amount);
-            await cashAccount.save();
+            await postDebit(cashAccount, amount);
 
             await Transaction.create({ account: salesAccount._id, type: "credit", amount, description: `Order Paid: ${orderNo}`, invoice: invoice._id, status: "Paid", customerName });
-            applyCredit(salesAccount, amount);
-            await salesAccount.save();
+            await postCredit(salesAccount, amount);
 
             await Report.create({
                 debitAccount: cashAccount._id,
@@ -222,6 +211,62 @@ exports.createOrder = async (req, res) => {
     }
 };
 
+// Records a sale in the ledger: Debit Cash, Credit Sales
+const postSale = async (order, description) => {
+    const cashAccount = await findOrCreateAccount(SYSTEM_ACCOUNTS.restaurantCash);
+    const salesAccount = await findOrCreateAccount(SYSTEM_ACCOUNTS.restaurantSales);
+    const amount = order.totalAmount;
+    const details = { invoice: order.invoiceId, status: "Paid", customerName: order.customerName };
+
+    await Transaction.create({ account: cashAccount._id, type: "debit", amount, description, ...details });
+    await postDebit(cashAccount, amount);
+    await Transaction.create({ account: salesAccount._id, type: "credit", amount, description, ...details });
+    await postCredit(salesAccount, amount);
+
+    await Report.create({
+        debitAccount: cashAccount._id,
+        creditAccount: salesAccount._id,
+        amount,
+        status: "Paid",
+        invoice: order.invoiceId,
+        customerName: order.customerName || "Walk-in Customer",
+        type: "payment",
+        date: new Date()
+    });
+};
+
+// Takes a paid order's sale back out of the ledger (money returned): Debit Sales, Credit Cash,
+// on the same accounts the sale was posted to.
+const reverseSale = async (order) => {
+    const sale = await Report.findOne({ invoice: order.invoiceId, type: "payment" }).sort({ date: -1 });
+    const cashAccount = sale ? await Account.findById(sale.debitAccount) : await findOrCreateAccount(SYSTEM_ACCOUNTS.restaurantCash);
+    const salesAccount = sale ? await Account.findById(sale.creditAccount) : await findOrCreateAccount(SYSTEM_ACCOUNTS.restaurantSales);
+    if (!cashAccount || !salesAccount) throw new Error(`Cannot reverse the sale of ${order.orderNo}: its accounts no longer exist`);
+    const amount = sale ? sale.amount : order.totalAmount;
+    const description = `Order cancelled: ${order.orderNo}`;
+    const details = { invoice: order.invoiceId, customerName: order.customerName };
+
+    await Transaction.create({ account: salesAccount._id, type: "debit", amount, description, ...details });
+    await postDebit(salesAccount, amount);
+    await Transaction.create({ account: cashAccount._id, type: "credit", amount, description, ...details });
+    await postCredit(cashAccount, amount);
+
+    await Report.create({
+        debitAccount: salesAccount._id,
+        creditAccount: cashAccount._id,
+        amount,
+        status: "Posted",
+        invoice: order.invoiceId,
+        customerName: order.customerName || "Walk-in Customer",
+        type: "journal",
+        description,
+        date: new Date()
+    });
+};
+
+// An order that reached the customer can no longer be cancelled
+const isFinished = (order) => ["Completed", "Delivered"].includes(order.status) || order.deliveryStatus === "Delivered";
+
 exports.updateOrderStatus = async (req, res) => {
     try {
         const { status, deliveryStatus, riderName } = req.body;
@@ -244,71 +289,61 @@ exports.updateOrderStatus = async (req, res) => {
         if (previous.status === "Cancelled") {
             return res.status(400).json({ message: "This order was cancelled and can no longer change" });
         }
+        const cancelling = status === "Cancelled";
+        if (cancelling && isFinished(previous)) {
+            return res.status(400).json({ message: "A completed or delivered order cannot be cancelled" });
+        }
 
         const updates = {};
         if (status !== undefined) updates.status = status;
         if (deliveryStatus !== undefined) updates.deliveryStatus = deliveryStatus;
         if (riderName !== undefined) updates.riderName = riderName.trim();
 
-        const order = await RestaurantOrder.findByIdAndUpdate(req.params.id, updates, { returnDocument: "after" });
-        if (!order) return res.status(404).json({ message: "Order not found" });
+        // The conditions make this one step: a second cancel, or a cancel racing a delivery, finds nothing
+        const condition = cancelling
+            ? { status: { $nin: ["Cancelled", "Completed", "Delivered"] }, deliveryStatus: { $ne: "Delivered" } }
+            : { status: { $ne: "Cancelled" } };
+        const order = await RestaurantOrder.findOneAndUpdate({ _id: previous._id, ...condition }, updates, { returnDocument: "after" });
+        if (!order) {
+            return res.status(409).json({ message: "This order was changed at the same time. Please reload and try again." });
+        }
 
         // A cancelled order gives its stock back
-        if (status === "Cancelled") {
+        if (cancelling) {
             await restock(order.items
                 .filter(i => i.product)
                 .map(i => ({ productId: i.product, quantity: i.quantity })));
             if (req.io) req.io.emit("productUpdate", { type: "stock" });
         }
 
-        // SYNC STATUS WITH INVOICE
-        const prevInvoice = order.invoiceId ? await Invoice.findById(order.invoiceId) : null;
-        if (prevInvoice) {
-            // The invoice status always follows the order, whether or not it is paid
-            let invoiceStatus = prevInvoice.status;
+        // SYNC STATUS WITH INVOICE: the invoice status always follows the order, whether or not it is paid
+        if (order.invoiceId) {
+            let invoiceStatus;
             if (deliveryStatus === "Out For Delivery" || deliveryStatus === "Delivered") invoiceStatus = deliveryStatus;
             else if (status) invoiceStatus = status;
+            const statusUpdate = invoiceStatus ? { status: invoiceStatus } : {};
 
-            // Payment: Dine-In/Takeaway were paid when ordered; Delivery is paid on delivery
-            const wasPaid = isInvoicePaid(prevInvoice);
-            const nowPaid = wasPaid || deliveryStatus === "Delivered" || status === "Delivered" || status === "Completed";
+            // Payment: Dine-In/Takeaway were paid when ordered; Delivery is paid on delivery.
+            // Each change below is claimed in one step, so it is posted to the ledger only once.
+            const settles = deliveryStatus === "Delivered" || status === "Delivered" || status === "Completed";
 
-            await Invoice.findByIdAndUpdate(order.invoiceId, {
-                status: invoiceStatus,
-                paymentStatus: nowPaid ? "Paid" : "Unpaid"
-            });
-
-            // --- ACCOUNTING TRANSACTION 2: Cash-Basis Settlement ---
-            // Recorded once, when an unpaid (delivery) order is delivered or completed
-            if (nowPaid && !wasPaid) {
-                // Debit: Cash Account | Credit: Restaurant Sales Account
-                const cashAccount = await findOrCreateAccount(SYSTEM_ACCOUNTS.restaurantCash);
-                const salesAccount = await findOrCreateAccount(SYSTEM_ACCOUNTS.restaurantSales);
-
-                const amount = order.totalAmount;
-
-                // Create Journal Entry
-                // Debit Cash (Asset Increases)
-                await Transaction.create({ account: cashAccount._id, type: "debit", amount, description: `Order Settled: ${order.orderNo}`, invoice: order.invoiceId, status: "Paid", customerName: order.customerName });
-                applyDebit(cashAccount, amount);
-                await cashAccount.save();
-
-                // Credit Sales (Revenue Increases)
-                await Transaction.create({ account: salesAccount._id, type: "credit", amount, description: `Order Settled: ${order.orderNo}`, invoice: order.invoiceId, status: "Paid", customerName: order.customerName });
-                applyCredit(salesAccount, amount);
-                await salesAccount.save();
-
-                // Journal Entry Record for reports
-                await Report.create({
-                    debitAccount: cashAccount._id,
-                    creditAccount: salesAccount._id,
-                    amount: amount,
-                    status: "Paid",
-                    invoice: order.invoiceId,
-                    customerName: order.customerName || "Walk-in Customer",
-                    type: "payment",
-                    date: new Date()
-                });
+            if (cancelling) {
+                const refunded = await Invoice.findOneAndUpdate(
+                    { $and: [{ _id: order.invoiceId }, PAID_INVOICE] },
+                    { $set: { status: "Cancelled", paymentStatus: "Unpaid" } }
+                );
+                if (refunded) await reverseSale(order);
+                else await Invoice.updateOne({ _id: order.invoiceId }, { $set: { status: "Cancelled" } });
+            } else if (settles) {
+                // --- ACCOUNTING TRANSACTION 2: Cash-Basis Settlement (unpaid delivery orders) ---
+                const settled = await Invoice.findOneAndUpdate(
+                    { $and: [{ _id: order.invoiceId, status: { $ne: "Cancelled" } }, UNPAID_INVOICE] },
+                    { $set: { ...statusUpdate, paymentStatus: "Paid" } }
+                );
+                if (settled) await postSale(order, `Order Settled: ${order.orderNo}`);
+                else await Invoice.updateOne({ _id: order.invoiceId }, { $set: statusUpdate });
+            } else if (invoiceStatus) {
+                await Invoice.updateOne({ _id: order.invoiceId }, { $set: statusUpdate });
             }
         }
 

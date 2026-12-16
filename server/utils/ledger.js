@@ -19,6 +19,13 @@ const applyCredit = (account, amount) => {
   account.balance = (account.balance || 0) + (isDebitNormal(account) ? -amount : amount);
 };
 
+// Posting to the database: the balance changes in one atomic step ($inc), so two requests
+// at the same time cannot overwrite each other's change. applyDebit/applyCredit above only
+// change a document in memory (used for the demo data, which is built before saving).
+const changeBalance = (account, by) => Account.updateOne({ _id: account._id }, { $inc: { balance: by } });
+const postDebit = (account, amount) => changeBalance(account, isDebitNormal(account) ? amount : -amount);
+const postCredit = (account, amount) => changeBalance(account, isDebitNormal(account) ? -amount : amount);
+
 // Find a system account by exact name, then by purpose within the category,
 // and create it with valid fields if neither exists.
 const findOrCreateAccount = async ({ name, category, purpose }) => {
@@ -51,4 +58,12 @@ const SYSTEM_ACCOUNTS = {
 const isInvoicePaid = (invoice) =>
   invoice.paymentStatus ? invoice.paymentStatus === "Paid" : invoice.status === "Paid";
 
-module.exports = { isDebitNormal, applyDebit, applyCredit, findOrCreateAccount, SYSTEM_ACCOUNTS, isInvoicePaid };
+// The same rule as database filters, for updates that must happen only once
+// (`paymentStatus: null` also matches invoices that have no paymentStatus).
+const PAID_INVOICE = { $or: [{ paymentStatus: "Paid" }, { paymentStatus: null, status: "Paid" }] };
+const UNPAID_INVOICE = { $or: [{ paymentStatus: "Unpaid" }, { paymentStatus: null, status: { $ne: "Paid" } }] };
+
+module.exports = {
+  isDebitNormal, applyDebit, applyCredit, postDebit, postCredit, findOrCreateAccount, SYSTEM_ACCOUNTS,
+  isInvoicePaid, PAID_INVOICE, UNPAID_INVOICE
+};
