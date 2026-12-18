@@ -1,5 +1,7 @@
 # Double Entry System
 
+[![Tests](https://github.com/areesha-sabir-dev/double-entry-system/actions/workflows/tests.yml/badge.svg)](https://github.com/areesha-sabir-dev/double-entry-system/actions/workflows/tests.yml)
+
 Accounting and point of sale for a small restaurant. Orders, invoices and payments post
 themselves to a double-entry ledger, so the books always balance.
 
