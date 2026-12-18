@@ -3,9 +3,7 @@
 Accounting and point of sale for a small restaurant. Orders, invoices and payments post
 themselves to a double-entry ledger, so the books always balance.
 
-<!-- After deploying, add your link here:
-**[Live demo](https://your-site.vercel.app)** (choose "Try the demo", no account needed)
--->
+**[Live site](https://double-entry-pos.vercel.app)** (sign up with any email to look around)
 
 ## Features
 
