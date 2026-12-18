@@ -5,6 +5,28 @@ themselves to a double-entry ledger, so the books always balance.
 
 **[Live site](https://double-entry-pos.vercel.app)** (sign up with any email to look around)
 
+## Screenshots
+
+**Dashboard**: money received, cash on hand and the last seven days of revenue
+
+![Dashboard with totals and a revenue chart](docs/screenshots/dashboard.png)
+
+**Point of sale**: pick items, see live stock, and send the order to the kitchen
+
+![Point of sale with the menu and an order for table 2](docs/screenshots/pos.png)
+
+**Reports**: every sale with its debit and credit, checked to balance
+
+![Reports page with a balanced ledger](docs/screenshots/reports.png)
+
+| Tables | Delivery |
+|---|---|
+| ![Tables that are reserved, occupied and available](docs/screenshots/tables.png) | ![Delivery board with an order out for delivery](docs/screenshots/delivery.png) |
+
+**Transactions**: record rent, bills or owner money in plain language
+
+![Transaction form next to past transactions](docs/screenshots/transactions.png)
+
 ## Features
 
 **Accounting**
